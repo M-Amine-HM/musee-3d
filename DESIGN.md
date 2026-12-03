@@ -1,0 +1,80 @@
+# DESIGN.md — Musée du Futur 2046
+
+Design system for every page (home, 3D museum HUD, popups, classic view).
+Made with **ui-ux-pro-max** (`--design-system` + `--domain color/typography/ux`).
+The generated palette was a light gallery theme, so the colours below follow the
+dark-neon results ("dark futuristic neon" search) with a **single accent**.
+
+## 1. Principles
+- **Dark, calm, futuristic.** Deep navy background, light text, one neon accent (cyan).
+- **One accent only.** Cyan = "interactive / important". Room colours are used only in
+  the 3D scene and as small tags (always next to a text label, never colour alone).
+- **Readable first.** Body ≥ 16px, line-height 1.5, contrast ≥ 4.5:1 (AA), most pairs AAA.
+- **Motion is optional.** Everything works under `prefers-reduced-motion: reduce`.
+- **Keyboard first.** Every action has a key and a visible focus ring.
+
+## 2. Colour tokens (CSS variables in `frontend/app/globals.css`)
+
+| Token | Hex | Use | Contrast on `--bg` |
+|---|---|---|---|
+| `--bg` | `#0B1020` | page background, 3D background | — |
+| `--surface` | `#141B2E` | cards, HUD, popups | — |
+| `--surface-2` | `#1C2540` | hover / nested cards | — |
+| `--border` | `#2A3554` | borders, separators | — |
+| `--text` | `#E8EDF7` | main text | 16.1:1 |
+| `--text-muted` | `#A3B0C8` | secondary text | 8.7:1 |
+| `--accent` | `#22D3EE` | **the** accent: buttons, links, focus, highlights | 10.5:1 |
+| `--on-accent` | `#04131A` | text on accent buttons | 10.4:1 on accent |
+| `--warning` | `#FBBF24` | "mode hors ligne" notice | 11.3:1 |
+
+Focus ring: `outline: 3px solid var(--accent); outline-offset: 3px;` — never removed.
+
+## 3. Room colours (3D floors, room lights, tags)
+
+| Room id | Name | Colour | Floor (dark tint) |
+|---|---|---|---|
+| `hall` | Hall d'entrée | `#22D3EE` (accent) | `#0F1A2A` |
+| `sante` | Santé | `#F87171` | `#2A1418` |
+| `espace` | Espace | `#818CF8` | `#171A33` |
+| `planete` | Planète | `#4ADE80` | `#10241A` |
+| `ia` | IA & Numérique | `#C084FC` | `#21163A` |
+| `energie` | Énergie | `#FACC15` | `#2A2410` |
+| `quotidien` | Vie quotidienne | `#FB923C` | `#2A1A10` |
+
+All room colours have ≥ 5.7:1 contrast on `--surface` (checked), so they can be used as text in tags.
+Colours live in `backend/data/museum.json` (`color`, `floor`) so the classic view and
+the 3D scene stay in sync.
+
+## 4. Typography
+- **Headings:** Space Grotesk (600/700). Tech look but still readable.
+- **Body / UI:** DM Sans (400/500/700).
+- Both loaded with `next/font/google`; fallback `system-ui, sans-serif`.
+- 3D labels (drei `Text`): local `DM Sans` `.woff` file in `frontend/public/fonts/` (works offline).
+- Scale: 14 (small) · 16 (body) · 18 (lead) · 24 (h3) · 32 (h2) · clamp(36–64) (h1).
+
+## 5. Spacing & shape
+- Spacing scale: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 px (`--space-1` … `--space-8`).
+- Radius: 8px (buttons, tags) · 16px (cards, popups).
+- Shadows: almost none; use a 1px `--border` + subtle accent glow on hover/focus only.
+
+## 6. Components
+- **Button (primary):** accent background, `--on-accent` text, 44px min height, 600 weight.
+- **Button (secondary):** transparent, 1px accent border, accent text.
+- **HUD:** top bar on `--surface` at 88% opacity, blur behind; title, current room (live
+  region `aria-live="polite"`), buttons. Help line at the bottom.
+- **Hint "Appuyez sur E":** small pill, centred bottom, accent border.
+- **Popup (Modal):** `role="dialog"` + `aria-modal="true"` + labelled by its title.
+  Focus moved inside and trapped, Escape closes, focus returned. Max width 560px.
+- **Tag:** room name with a small dot of the room colour.
+- **Offline notice:** warning-colour pill "Mode hors ligne".
+
+## 7. Motion
+- UI transitions 150–250ms, ease-out, only on opacity/transform.
+- 3D camera follows with smoothing; under reduced motion the follow is slower and the
+  camera never shakes or bobs. Decorative 3D motion (wheel spin, robot float) stops.
+
+## 8. Accessibility checklist
+- `lang="fr"`, one `h1` per page, landmarks (`header`, `main`, `nav`).
+- Every action reachable by keyboard; classic view (`/classique`) has all content without 3D.
+- No emoji as the only label (emoji are `aria-hidden`, always with text).
+- Touch targets ≥ 44×44px.
