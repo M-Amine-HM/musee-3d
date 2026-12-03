@@ -1,0 +1,189 @@
+{
+  "rooms": [
+    {
+      "id": "hall",
+      "name": "Hall d'entrée",
+      "color": "#22D3EE",
+      "floor": "#0F1A2A",
+      "description": "Le point de départ de la visite. La billetterie, le robot Guide IA, la Roue du Futur et la borne d'arcade vous attendent ici."
+    },
+    {
+      "id": "sante",
+      "name": "Santé",
+      "color": "#F87171",
+      "floor": "#2A1418",
+      "description": "Comment l'humanité a appris à réparer le vivant, de la molécule au pansement intelligent."
+    },
+    {
+      "id": "espace",
+      "name": "Espace",
+      "color": "#818CF8",
+      "floor": "#171A33",
+      "description": "Des fusées qui reviennent se poser aux premiers habitants de la Lune."
+    },
+    {
+      "id": "planete",
+      "name": "Planète",
+      "color": "#4ADE80",
+      "floor": "#10241A",
+      "description": "Les accords, les idées et les machines qui ont aidé la Terre à respirer."
+    },
+    {
+      "id": "ia",
+      "name": "IA & Numérique",
+      "color": "#C084FC",
+      "floor": "#21163A",
+      "description": "Des premiers assistants conversationnels aux traducteurs qui abolissent les frontières."
+    },
+    {
+      "id": "energie",
+      "name": "Énergie",
+      "color": "#FACC15",
+      "floor": "#2A2410",
+      "description": "Produire plus propre : de la fusion en laboratoire aux routes qui rechargent les voitures."
+    },
+    {
+      "id": "quotidien",
+      "name": "Vie quotidienne",
+      "color": "#FB923C",
+      "floor": "#2A1A10",
+      "description": "Les inventions qui ont changé nos rues, nos maisons et nos gestes de tous les jours."
+    }
+  ],
+  "inventions": [
+    {
+      "id": "crispr",
+      "room": "sante",
+      "name": "Les ciseaux génétiques CRISPR",
+      "year": 2012,
+      "future": false,
+      "story": "Emmanuelle Charpentier et Jennifer Doudna décrivent un outil capable de couper l'ADN à un endroit précis. Il ouvre la voie à des traitements contre des maladies génétiques et leur vaut le prix Nobel de chimie en 2020."
+    },
+    {
+      "id": "pansement-medecin",
+      "room": "sante",
+      "name": "Le pansement-médecin",
+      "year": 2038,
+      "future": true,
+      "story": "Souvenir du futur : un simple pansement analyse la plaie, détecte une infection et libère le bon soin au bon moment. Dans les pays sans hôpital proche, il sauve des milliers de vies."
+    },
+    {
+      "id": "fusee-reutilisable",
+      "room": "espace",
+      "name": "La fusée réutilisable",
+      "year": 2015,
+      "future": false,
+      "story": "Pour la première fois, le premier étage d'une fusée orbitale revient se poser debout après un lancement. Réutiliser les fusées fait baisser le prix de l'accès à l'espace."
+    },
+    {
+      "id": "base-lunaire",
+      "room": "espace",
+      "name": "La première base lunaire habitée",
+      "year": 2041,
+      "future": true,
+      "story": "Souvenir du futur : une équipe internationale vit six mois au pôle Sud de la Lune, en tirant son eau de la glace des cratères. Nos souvenirs de ses murs blancs s'effacent déjà…"
+    },
+    {
+      "id": "accord-paris",
+      "room": "planete",
+      "name": "L'Accord de Paris sur le climat",
+      "year": 2015,
+      "future": false,
+      "story": "Lors de la COP21, presque tous les pays du monde s'engagent à limiter le réchauffement climatique bien en dessous de 2 °C. Un premier accord climatique vraiment universel."
+    },
+    {
+      "id": "filets-ocean",
+      "room": "planete",
+      "name": "Les filets autonomes anti-plastique",
+      "year": 2034,
+      "future": true,
+      "story": "Souvenir du futur : des flottilles de filets solaires suivent les courants marins et récupèrent les plastiques, qui sont recyclés à bord. La grande zone de déchets du Pacifique disparaît peu à peu."
+    },
+    {
+      "id": "ia-conversationnelle",
+      "room": "ia",
+      "name": "L'IA conversationnelle pour tous",
+      "year": 2022,
+      "future": false,
+      "story": "Des assistants capables de dialoguer en langage naturel deviennent accessibles à tout le monde. En quelques mois, des centaines de millions de personnes les utilisent pour apprendre, écrire et coder."
+    },
+    {
+      "id": "traducteur-universel",
+      "room": "ia",
+      "name": "Le traducteur universel",
+      "year": 2036,
+      "future": true,
+      "story": "Souvenir du futur : de petits écouteurs traduisent n'importe quelle langue, y compris la langue des signes, en temps réel et avec l'intonation de la personne. Les frontières de la langue tombent."
+    },
+    {
+      "id": "fusion-gain",
+      "room": "energie",
+      "name": "La fusion nucléaire produit plus qu'elle ne consomme",
+      "year": 2022,
+      "future": false,
+      "story": "Au laboratoire national Lawrence Livermore, une expérience de fusion libère pour la première fois plus d'énergie que celle apportée par les lasers. Une étape historique vers une énergie propre."
+    },
+    {
+      "id": "route-solaire",
+      "room": "energie",
+      "name": "La route qui recharge les voitures",
+      "year": 2033,
+      "future": true,
+      "story": "Souvenir du futur : des routes équipées de bobines rechargent les véhicules électriques pendant qu'ils roulent. Les grosses batteries deviennent inutiles et les voitures plus légères."
+    },
+    {
+      "id": "velo-libre-service",
+      "room": "quotidien",
+      "name": "Le vélo en libre-service à grande échelle",
+      "year": 2007,
+      "future": false,
+      "story": "Paris lance des milliers de vélos en libre-service accessibles jour et nuit. Le modèle se répand dans des centaines de villes et change la façon de se déplacer en ville."
+    },
+    {
+      "id": "maison-eau",
+      "room": "quotidien",
+      "name": "La maison qui recycle toute son eau",
+      "year": 2044,
+      "future": true,
+      "story": "Souvenir du futur : chaque logement filtre et réutilise 100 % de son eau. Une douche, une plante, une machine à laver : la même eau tourne en boucle, propre et sans gaspillage."
+    }
+  ],
+  "stations": [
+    {
+      "id": "roue-du-futur",
+      "room": "hall",
+      "name": "Roue du Futur",
+      "emoji": "🎰",
+      "partner": "CGI",
+      "challenge": "All in sur l'expérience utilisateur",
+      "description": "Une roue de casino pilotée par une IA : tournez-la pour découvrir une invention du futur au hasard."
+    },
+    {
+      "id": "briser-les-cadres",
+      "room": "hall",
+      "name": "Briser les cadres",
+      "emoji": "🧱",
+      "partner": "Capgemini",
+      "challenge": "Casse-site",
+      "description": "Une borne d'arcade façon casse-briques : brisez les cadres pour libérer les souvenirs du futur."
+    },
+    {
+      "id": "guide-ia",
+      "room": "hall",
+      "name": "Guide IA",
+      "emoji": "🤖",
+      "partner": "École Polytechnique de Sousse",
+      "challenge": "Copilote Responsable",
+      "description": "Un petit robot guide qui répond à vos questions sur le musée, de façon responsable."
+    },
+    {
+      "id": "visiteurs",
+      "room": "hall",
+      "name": "Visiteurs aujourd'hui : 125",
+      "emoji": "🎟️",
+      "partner": "BGH",
+      "challenge": "Data Detective",
+      "description": "La billetterie du musée : enquêtez sur les données des visiteurs."
+    }
+  ]
+}

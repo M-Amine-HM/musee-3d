@@ -1,0 +1,123 @@
+.skip {
+  position: absolute;
+  left: var(--space-3);
+  top: -100px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  z-index: 10;
+}
+.skip:focus {
+  top: var(--space-3);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.brand {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.brand a {
+  color: var(--text);
+  text-decoration: none;
+}
+.nav {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+}
+.main:focus {
+  outline: none;
+}
+.main h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+.intro {
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  max-width: 65ch;
+}
+
+.section {
+  margin-top: var(--space-7);
+}
+.section h2 {
+  font-size: 1.5rem;
+}
+.roomTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.roomBar {
+  width: 6px;
+  height: 1.2em;
+  border-radius: 3px;
+}
+.roomDesc {
+  color: var(--text-muted);
+  margin: 0 0 var(--space-4);
+  max-width: 65ch;
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--space-4);
+}
+.card {
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 200ms var(--ease), background-color 200ms var(--ease);
+}
+.card:hover {
+  border-color: var(--accent);
+  background: var(--surface-2);
+}
+.cardYear {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--accent);
+}
+.cardTitle {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+.cardMeta {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}

@@ -1,0 +1,59 @@
+"use client";
+// One popup for the whole site: an invention or a station.
+// Pages call usePopup() and get openStation(id) / openInvention(id) / close().
+import { useCallback, useState } from "react";
+import Modal from "./Modal";
+import StationContent, { stationTitle } from "./StationContent";
+import { byId } from "../lib/api";
+import styles from "./Content.module.css";
+
+export function usePopup() {
+  const [popup, setPopup] = useState(null); // { type: "invention" | "station", id } | null
+  const openStation = useCallback((id) => setPopup({ type: "station", id }), []);
+  const openInvention = useCallback((id) => setPopup({ type: "invention", id }), []);
+  const open = useCallback((target) => setPopup(target), []); // { type, id } from the 3D scene
+  const close = useCallback(() => setPopup(null), []);
+  return { popup, open, openStation, openInvention, close };
+}
+
+export function RoomTag({ room }) {
+  if (!room) return null;
+  return (
+    <span className="tag">
+      <span className="tag-dot" style={{ background: room.color }} aria-hidden="true" />
+      {room.name}
+    </span>
+  );
+}
+
+export function InventionContent({ invention, room }) {
+  return (
+    <div className={styles.content}>
+      <p className={styles.meta}>
+        <span className={styles.year}>{invention.year}</span>
+        <RoomTag room={room} />
+        {invention.future && <span className={`tag ${styles.future}`}>Souvenir du futur</span>}
+      </p>
+      <p>{invention.story}</p>
+    </div>
+  );
+}
+
+export default function MuseumPopup({ popup, data, onClose }) {
+  let title = "";
+  let body = null;
+  if (popup?.type === "invention") {
+    const inv = byId(data.inventions, popup.id);
+    title = inv?.name ?? "Invention";
+    body = inv ? <InventionContent invention={inv} room={byId(data.rooms, inv.room)} /> : <p>Invention introuvable.</p>;
+  } else if (popup?.type === "station") {
+    const st = byId(data.stations, popup.id);
+    title = stationTitle(st);
+    body = <StationContent station={st} />;
+  }
+  return (
+    <Modal open={!!popup} title={title} onClose={onClose}>
+      {body}
+    </Modal>
+  );
+}
