@@ -102,10 +102,10 @@ export default function DataDetective({ station, standalone = false }) {
   };
 
   return (
-    <div className={`museum-skin ${styles.root}`}>
+    <div className={styles.root}>
       <header className={styles.result}>
         <div>
-          <p className="cartel-label">Billetterie · résultat affiché</p>
+          <p className={styles.label}>Billetterie · résultat affiché</p>
           <p className={styles.number} aria-label={`${a.initial} visiteurs aujourd'hui`}>
             {a.initial}
           </p>
@@ -118,7 +118,7 @@ export default function DataDetective({ station, standalone = false }) {
         )}
       </header>
 
-      <section className={`plaque ${styles.block}`} aria-labelledby={`${uid}-src`}>
+      <section className={styles.block} aria-labelledby={`${uid}-src`}>
         <h2 id={`${uid}-src`}>1. D&apos;où vient ce chiffre ?</h2>
         <p>
           <strong>Règle de calcul :</strong> nombre de billets scannés aujourd&apos;hui (une lecture = un visiteur).
@@ -166,7 +166,7 @@ export default function DataDetective({ station, standalone = false }) {
         </div>
       </section>
 
-      <section className={`plaque ${styles.block}`} aria-labelledby={`${uid}-replay`}>
+      <section className={styles.block} aria-labelledby={`${uid}-replay`}>
         <h2 id={`${uid}-replay`}>2. Rejouer une incohérence</h2>
         <div className={styles.cases} role="group" aria-label="Cas d'incohérence">
           {a.cases.map((c) => (
@@ -183,12 +183,12 @@ export default function DataDetective({ station, standalone = false }) {
         </div>
         <div className={styles.compare} aria-live="polite">
           <div>
-            <p className="cartel-label">Résultat initial</p>
+            <p className={styles.label}>Résultat initial</p>
             <p className={styles.counter}>{a.initial}</p>
           </div>
           <span aria-hidden="true" className={styles.arrow}>→</span>
           <div>
-            <p className="cartel-label">Après correction</p>
+            <p className={styles.label}>Après correction</p>
             <p className={styles.counter}>{current.after}</p>
           </div>
           <p className={styles.why}>
@@ -199,7 +199,7 @@ export default function DataDetective({ station, standalone = false }) {
         </div>
       </section>
 
-      <form className={`plaque ${styles.block}`} onSubmit={save} noValidate aria-labelledby={`${uid}-dec`}>
+      <form className={styles.block} onSubmit={save} noValidate aria-labelledby={`${uid}-dec`}>
         <h2 id={`${uid}-dec`}>3. Votre décision</h2>
         <p className={styles.sub}>Cas : <strong>{current.label}</strong></p>
         <fieldset className={styles.fieldset}>
@@ -231,7 +231,7 @@ export default function DataDetective({ station, standalone = false }) {
         <p role="status" className={styles.status}>{status}</p>
       </form>
 
-      <section className={`plaque ${styles.block}`} aria-labelledby={`${uid}-hist`}>
+      <section className={styles.block} aria-labelledby={`${uid}-hist`}>
         <h2 id={`${uid}-hist`}>4. Historique des décisions</h2>
         {history.length === 0 ? (
           <p className={styles.sub}>Aucune décision enregistrée.</p>

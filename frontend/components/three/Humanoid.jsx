@@ -12,6 +12,7 @@ const SKIN = "#d9a98a";
 const SHOE = "#0d1220";
 
 const mat = (color) => <meshStandardMaterial color={color} roughness={0.6} metalness={0.05} />;
+const DEFAULT_PALETTE = { jacket: JACKET, trousers: NAVY, skin: SKIN, shoe: SHOE };
 
 function Limb({ r, len, color, children }) {
   return (
@@ -23,7 +24,8 @@ function Limb({ r, len, color, children }) {
   );
 }
 
-export function HumanoidCharacter({ speedRef, reducedMotion = false }) {
+export function HumanoidCharacter({ speedRef, reducedMotion = false, palette = DEFAULT_PALETTE }) {
+  const { jacket: JACKET, trousers: NAVY, skin: SKIN, shoe: SHOE } = palette;
   const root = useRef(), torso = useRef(), head = useRef();
   const armL = useRef(), armR = useRef(), foreL = useRef(), foreR = useRef();
   const legL = useRef(), legR = useRef(), shinL = useRef(), shinR = useRef();

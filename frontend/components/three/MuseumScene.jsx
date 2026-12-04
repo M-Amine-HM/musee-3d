@@ -10,6 +10,7 @@ import Station from "./Station";
 import Player from "./Player";
 import RoomDecor, { RoomAmbience } from "./RoomDecor";
 import GuideWaypoint from "./GuideWaypoint";
+import Npcs from "./Npcs";
 import { Sparkles } from "@react-three/drei";
 import {
   BaseLights,
@@ -185,6 +186,7 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
           ))}
           {/* Guide IA "Me guider": glowing route + ring at the exhibit */}
           {guideTarget && <GuideWaypoint target={guideTarget} startPos={guideTarget.startPos} reducedMotion={reducedMotion} />}
+          <Npcs frames={frames} reducedMotion={reducedMotion} eco={quality === "eco"} />
           <PlayerContactShadow />
           <Player
             spawn={SPAWN}

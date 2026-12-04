@@ -11,7 +11,7 @@ const station = { partner: "Capgemini", challenge: "Memories of the Future · Ca
 
 export default function CasseSitePage() {
   return (
-    <main className={`museum-skin ${styles.page}`}>
+    <main className={styles.page}>
       <header className={styles.header}>
         <Link href="/" className={styles.brand}>NUIT DE L’INFO <span>·</span> CAPGEMINI</Link>
         <nav aria-label="Navigation principale">

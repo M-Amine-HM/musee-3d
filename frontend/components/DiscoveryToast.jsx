@@ -39,7 +39,7 @@ export default function DiscoveryToast() {
           <motion.div
             key={toast.key}
             role="status"
-            className={`museum-skin ${styles.toast}`}
+            className={styles.toast}
             style={{ "--room": toast.room?.color }}
             initial={reduced ? false : { opacity: 0, y: -24, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
