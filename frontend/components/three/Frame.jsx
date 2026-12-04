@@ -7,6 +7,7 @@ import { Component, Suspense } from "react";
 import { Sparkles, Text, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { FONT } from "./Rooms";
+import { WARM, lightPoolTexture } from "./Realism";
 
 const IMG = 1.7; // square picture
 const B = 0.09; // border width
@@ -16,9 +17,17 @@ const LABEL_Y = -(IMG / 2 + B + 0.14 + LABEL_H / 2);
 const TEAL = "#22d3ee";
 const BEAM_H = 1.9; // fake spotlight: from the fixture above the frame down to the picture
 
-/** Fake spotlight: a half-cone of additive light against the wall (no real light = cheap). */
-function Beam({ color, active }) {
+/** Fake spotlight: a warm half-cone of additive light + a light pool on the wall (no real light = cheap). */
+function Beam({ active }) {
+  const pool = lightPoolTexture();
   return (
+    <>
+    {pool && (
+      <mesh position={[0, 0.25, 0.003]}>
+        <planeGeometry args={[3.1, 3.4]} />
+        <meshBasicMaterial map={pool} color={WARM} transparent opacity={active ? 0.32 : 0.2} blending={THREE.AdditiveBlending} depthWrite={false} />
+      </mesh>
+    )}
     <group position={[0, IMG / 2 + B + 0.55, 0]}>
       {/* the fixture */}
       <mesh position={[0, 0.02, 0.1]}>
@@ -27,15 +36,15 @@ function Beam({ color, active }) {
       </mesh>
       <mesh position={[0, -0.025, 0.1]} rotation-x={Math.PI / 2}>
         <planeGeometry args={[0.42, 0.12]} />
-        <meshBasicMaterial color={color} toneMapped={false} />
+        <meshBasicMaterial color={WARM} toneMapped={false} />
       </mesh>
       <mesh position={[0, -BEAM_H / 2, 0.02]}>
         {/* open half-cone facing into the room: thetaStart -π/2 … +π/2 */}
         <coneGeometry args={[1.05, BEAM_H, 24, 1, true, -Math.PI / 2, Math.PI]} />
         <meshBasicMaterial
-          color={color}
+          color={WARM}
           transparent
-          opacity={active ? 0.16 : 0.07}
+          opacity={active ? 0.07 : 0.035}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           side={THREE.DoubleSide}
@@ -43,6 +52,7 @@ function Beam({ color, active }) {
         />
       </mesh>
     </group>
+    </>
   );
 }
 
@@ -111,7 +121,7 @@ export default function Frame({ invention, color, position, rotationY, active, f
         <meshStandardMaterial color={color} emissive={color} emissiveIntensity={active ? 2.2 : 0.5} />
       </mesh>
 
-      <Beam color={color} active={active} />
+      <Beam active={active} />
 
       {invention.image ? (
         <TextureBoundary fallback={placeholder}>

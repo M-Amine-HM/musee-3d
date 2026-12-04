@@ -10,6 +10,7 @@ import { CuboidCollider, CylinderCollider, RigidBody } from "@react-three/rapier
 import * as THREE from "three";
 import { DOOR_WIDTH, ROOM_CELLS, ROOM_INNER_HALF as IN, WALL_HEIGHT, lightPathPoints, toWorld, toWorldRot } from "../../lib/layout";
 import { FONT } from "./Rooms";
+import { softTint } from "./Realism";
 
 // ---------- floor: tiles + circuit traces + a faint DNA symbol, drawn once on a canvas ----------
 function makeFloorTexture(theme, size) {
@@ -331,7 +332,7 @@ export default function RoomDecor({ roomId, design, frameCount, reducedMotion, c
         </Solid>
       ))}
       {/* soft teal room light + warm amber light on the frames */}
-      <pointLight position={[0, 3.6, 0]} color={theme.light} intensity={12} distance={16} decay={1.2} />
+      <pointLight position={[0, 3.6, 0]} color={softTint(theme.light)} intensity={9} distance={16} decay={1.2} />
       <pointLight position={[-4.4, 3.3, 0]} color={theme.frameLight} intensity={5} distance={7} decay={1.3} />
       <pointLight position={[2, 3.3, -4.4]} color={theme.frameLight} intensity={5} distance={8} decay={1.3} />
     </group>
@@ -352,7 +353,7 @@ export function RoomAmbience({ room, frameCount }) {
       <WallPanels theme={theme} />
       {path.length > 1 && <LightPath points={path} theme={theme} />}
       {/* coloured wash from the back of the room (the main room light is in Rooms.jsx) */}
-      <pointLight position={[0, 2.2, -4.5]} color={room.color} intensity={6} distance={11} decay={1.4} />
+      <pointLight position={[0, 2.2, -4.5]} color={softTint(room.color, 0.4)} intensity={4} distance={11} decay={1.4} />
     </group>
   );
 }

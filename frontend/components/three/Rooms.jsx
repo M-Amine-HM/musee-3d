@@ -15,6 +15,7 @@ import {
   WALL_THICKNESS,
   roomNamePlacement,
 } from "../../lib/layout";
+import { softTint } from "./Realism";
 
 export const FONT = "/fonts/dm-sans-latin-700-normal.woff";
 const WALL_COLOR = "#1b2440";
@@ -178,7 +179,7 @@ function RoomLights({ rooms }) {
     // the long hall gets three lights, the other rooms one
     const xs = room.id === "hall" ? [c.x - 13, c.x, c.x + 13] : [c.x];
     return xs.map((x) => (
-      <pointLight key={`${room.id}-${x}`} position={[x, 3.6, c.z]} color={room.color} intensity={14} distance={16} decay={1.2} />
+      <pointLight key={`${room.id}-${x}`} position={[x, 3.6, c.z]} color={softTint(room.color)} intensity={10} distance={16} decay={1.2} />
     ));
   });
 }

@@ -4,7 +4,9 @@
 //   discoveredInventions ids of the inventions already opened        (saved in localStorage)
 //   tokens, lostRoomUnlocked  Roue du Futur wallet (virtual "Jetons du Futur") + Salle des Souvenirs Perdus (saved)
 //   openPopup            { type: "invention" | "station" | "room", id, context? } | null
-//   settings             { sound, minimap, onboardingSeen }           (saved in localStorage)
+//   settings             { sound, minimap, onboardingSeen, quality }  (saved in localStorage)
+//                        quality: "auto" (default) | "high" | "eco" — 3D rendering quality
+//   autoEco              auto quality dropped to eco because the fps stayed low (not saved)
 //   data                 museum data (rooms, inventions, stations), loaded once by <Providers>
 //   guideTarget          exhibit the Guide IA is leading the visitor to (3D route + HUD bar) | null
 import { create } from "zustand";
@@ -127,7 +129,9 @@ export const useMuseumStore = create(
       },
       clearGuide: () => set({ guideTarget: null }),
 
-      settings: { sound: false, minimap: true, onboardingSeen: false },
+      settings: { sound: false, minimap: true, onboardingSeen: false, quality: "auto" },
+      autoEco: false,
+      setAutoEco: (v) => get().autoEco !== v && set({ autoEco: v }),
       setSetting: (key, value) => set((s) => ({ settings: { ...s.settings, [key]: value } })),
     }),
     {
@@ -156,6 +160,15 @@ export const useMuseumStore = create(
     }
   )
 );
+
+export const QUALITY_MODES = ["auto", "high", "eco"];
+/** 3D quality actually used: "high" or "eco" ("auto" = high until the fps stays low). */
+export const useEffectiveQuality = () =>
+  useMuseumStore((s) => {
+    const q = s.settings.quality;
+    if (q === "high" || q === "eco") return q;
+    return s.autoEco ? "eco" : "high";
+  });
 
 /** Shortcuts used by buttons all over the site. */
 export const openStation = (id, context) => useMuseumStore.getState().showPopup({ type: "station", id, context });

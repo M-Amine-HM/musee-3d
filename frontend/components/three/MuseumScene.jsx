@@ -2,6 +2,7 @@
 // The 3D museum: Canvas + lights + physics. Loaded client-side only (see app/musee/page.js).
 import { Suspense, useEffect, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
+import * as THREE from "three";
 import { Physics } from "@react-three/rapier";
 import Rooms from "./Rooms";
 import Frame from "./Frame";
@@ -10,6 +11,8 @@ import Player from "./Player";
 import RoomDecor, { RoomAmbience } from "./RoomDecor";
 import GuideWaypoint from "./GuideWaypoint";
 import { Sparkles } from "@react-three/drei";
+import { BaseLights, FocusSpot, MuseumEnvironment, QualityMonitor } from "./Realism";
+import { useEffectiveQuality } from "../../lib/store";
 import {
   ROOM_CELLS,
   ROOM_DESIGNS,
@@ -67,6 +70,9 @@ function Ready({ onReady }) {
 
 export default function MuseumScene({ data, paused, reducedMotion, nearId, guideTarget, onNear, onRoom, onInteract, onReady }) {
   const { frames, stations, designs, interactables } = useExhibits(data);
+  const quality = useEffectiveQuality();
+  const high = quality === "high";
+  const focusFrame = useMemo(() => frames.find((f) => f.invention.id === nearId) ?? null, [frames, nearId]);
   // dev only: lets the browser tests walk to any frame / station by its id
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") {
@@ -77,16 +83,23 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
     <Canvas
       dpr={[1, 2]}
       camera={{ fov: 60, near: 0.1, far: 120, position: [SPAWN.x - 5, 3, SPAWN.z] }}
-      gl={{ antialias: true, powerPreference: "high-performance" }}
+      gl={{
+        antialias: true,
+        powerPreference: "high-performance",
+        toneMapping: THREE.ACESFilmicToneMapping,
+        outputColorSpace: THREE.SRGBColorSpace,
+      }}
       aria-label="Vue 3D du musée. Utilisez la vue classique pour une version sans 3D."
     >
       <color attach="background" args={["#0b1020"]} />
       {/* soft fog: rooms seen through a doorway fade a little, for depth */}
       <fog attach="fog" args={["#0b1020", 16, 52]} />
-      {/* low white light: each room's colour comes from its own lights */}
-      <ambientLight intensity={0.5} />
-      <hemisphereLight args={["#a5c8ff", "#0b1020", 0.45]} />
+      {/* museum light: low fill + image-based light; each room's tint comes from its own soft lights */}
+      <BaseLights />
+      <QualityMonitor />
       <Suspense fallback={null}>
+        <MuseumEnvironment intensity={high ? 0.75 : 0.6} />
+        {high && <FocusSpot frame={focusFrame} />}
         <Physics gravity={[0, -9.81, 0]}>
           <Rooms rooms={data.rooms} />
           {frames.map((f) => (

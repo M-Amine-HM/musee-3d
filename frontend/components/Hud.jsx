@@ -4,21 +4,25 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, Compass, HelpCircle, LayoutList, Map as MapIcon, Volume2, VolumeX, X } from "lucide-react";
-import { openGuide, useMuseumStore } from "../lib/store";
+import { Bot, Compass, Gauge, HelpCircle, LayoutList, Map as MapIcon, Volume2, VolumeX, X } from "lucide-react";
+import { QUALITY_MODES, openGuide, useMuseumStore, useEffectiveQuality } from "../lib/store";
 import { byId, useMuseum } from "../lib/api";
 import Minimap from "./Minimap";
 import styles from "./Hud.module.css";
 
 const HELP_MS = 10000; // the controls help fades after 10 s (H or "Aide" shows it again)
 
-function HudButton({ icon: Icon, label, pressed, onClick, primary }) {
+const QUALITY_LABEL = { auto: "Auto", high: "Haute", eco: "Éco" };
+
+function HudButton({ icon: Icon, label, pressed, onClick, primary, title }) {
   return (
     <button
       type="button"
       className={`btn ${primary ? "btn-primary" : "btn-secondary"} btn-small ${styles.hudBtn}`}
       aria-pressed={pressed}
       onClick={onClick}
+      title={title}
+      aria-label={title}
     >
       <Icon size={18} aria-hidden="true" />
       <span className={styles.label}>{label}</span>
@@ -33,6 +37,9 @@ export default function Hud({ near, started }) {
   const settings = useMuseumStore((s) => s.settings);
   const setSetting = useMuseumStore((s) => s.setSetting);
   const popupOpen = useMuseumStore((s) => !!s.openPopup);
+  const quality = settings.quality ?? "auto";
+  const effectiveQuality = useEffectiveQuality();
+  const nextQuality = QUALITY_MODES[(QUALITY_MODES.indexOf(quality) + 1) % QUALITY_MODES.length];
   const guideTarget = useMuseumStore((s) => s.guideTarget);
   const clearGuide = useMuseumStore((s) => s.clearGuide);
   const room = byId(data.rooms, currentRoom);
@@ -98,6 +105,12 @@ export default function Hud({ near, started }) {
             label="Son"
             pressed={settings.sound}
             onClick={() => setSetting("sound", !settings.sound)}
+          />
+          <HudButton
+            icon={Gauge}
+            label={`Qualité : ${QUALITY_LABEL[quality]}`}
+            title={`Qualité 3D : ${QUALITY_LABEL[quality]}${quality === "auto" ? ` (${QUALITY_LABEL[effectiveQuality]})` : ""}. Passer à ${QUALITY_LABEL[nextQuality]}`}
+            onClick={() => setSetting("quality", nextQuality)}
           />
           <HudButton icon={HelpCircle} label="Aide" pressed={help} onClick={() => setHelp((h) => !h)} />
         </nav>
