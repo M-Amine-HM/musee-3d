@@ -1,6 +1,6 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 39 / Total 45**
+**Done 40 / Total 46**
 Next step: drop the next invention images in `frontend/public/images/inventions/` + `npm run images`, and give each room 5 frame slots; then deploy.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
