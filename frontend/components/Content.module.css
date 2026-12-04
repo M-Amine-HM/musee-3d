@@ -32,3 +32,10 @@
   color: var(--accent);
   font-weight: 700;
 }
+.context {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+.popupActions {
+  margin-top: var(--space-4);
+}

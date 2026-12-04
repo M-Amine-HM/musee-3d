@@ -86,6 +86,49 @@
   background: rgb(34 211 238 / 0.16);
 }
 
+/* Guide IA route: under the header, on the left */
+.guideZone {
+  position: absolute;
+  top: 120px;
+  left: var(--space-4);
+  z-index: var(--z-hud);
+}
+.guideBar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: rgb(20 27 46 / 0.92);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+.guideBar > svg {
+  flex: none;
+  color: var(--accent);
+}
+.guideClear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font: 600 0.875rem/1 var(--font-body);
+  cursor: pointer;
+}
+.guideClear:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .hintZone {
   position: absolute;
   left: 50%;
@@ -165,5 +208,13 @@
   }
   .hint {
     white-space: normal;
+  }
+}
+
+@media (max-width: 640px) {
+  .guideZone {
+    top: 176px;
+    right: var(--space-3);
+    left: var(--space-3);
   }
 }

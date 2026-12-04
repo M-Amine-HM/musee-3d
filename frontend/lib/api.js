@@ -20,6 +20,37 @@ async function getJson(path, timeoutMs = 4000) {
 export const getRooms = () => getJson("/api/rooms");
 export const getInventions = (room) => getJson(room ? `/api/inventions?room=${encodeURIComponent(room)}` : "/api/inventions");
 export const getStations = () => getJson("/api/stations");
+export const getAiStatus = () => getJson("/api/ai/status", 3000);
+
+/** Sends a visitor question to the secure backend AI guide endpoint (never exposes API keys). */
+export async function askAiGuide({ message, exhibitId = null, history = [], currentPos = null, simulateDegraded = false }) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(`${API_URL}/api/ai/guide`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message,
+        exhibitId,
+        history,
+        currentPos,
+        simulateDegraded,
+      }),
+      signal: ctrl.signal,
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(payload.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      err.degraded = Boolean(payload.degraded);
+      throw err;
+    }
+    return payload;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /** Loads everything from the API; falls back to the local copy if the API is unreachable. */
 export async function fetchMuseum() {

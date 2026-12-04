@@ -139,7 +139,7 @@ with sync_playwright() as p:
         first_id = next(k for k, v in tgt.items() if v["type"] == "invention" and k in FIRST_IDS[rid])
         w.go(tgt[first_id]["x"], tgt[first_id]["z"], tol=0.5)
         page.wait_for_timeout(300)
-        hint = page.locator("[role=status]").first.inner_text()
+        hint = (page.locator("[role=status]", has_text="Appuyez sur E").first.inner_text() if page.locator("[role=status]", has_text="Appuyez sur E").count() else "")
         check(f"[{rid}] hint near first frame", "Appuyez sur E" in hint and first_inv in hint, hint)
         page.screenshot(path=f"{OUT}/room-{rid}.png")
         page.keyboard.press("e")
@@ -177,7 +177,12 @@ with sync_playwright() as p:
         page.keyboard.press(key)
         page.wait_for_timeout(300)
         txt = page.locator("[role=dialog][data-state=open]").inner_text() if dialog_open(page) else ""
-        check(f"[{sid}] {key} opens placeholder popup", name in txt and "Bientôt disponible" in txt, txt[:60].replace("\n", " | "))
+        if sid == "guide-ia":
+            check(f"[{sid}] {key} opens real Guide IA popup", name in txt and "Expliquer une invention" in txt, txt[:60].replace("\n", " | "))
+        elif sid == "briser-les-cadres":
+            check(f"[{sid}] {key} opens the Casse-site game", name in txt and "Memories of the Future" in txt, txt[:60].replace("\n", " | "))
+        else:
+            check(f"[{sid}] {key} opens placeholder popup", name in txt and "Bientôt disponible" in txt, txt[:60].replace("\n", " | "))
         if sid == "roue-du-futur":
             page.screenshot(path=f"{OUT}/popup-station.png")
         page.keyboard.press("Escape")

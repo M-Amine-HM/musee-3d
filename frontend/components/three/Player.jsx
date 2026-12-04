@@ -87,7 +87,8 @@ export default function Player({
   useEffect(() => {
     const down = (e) => {
       const k = e.key.toLowerCase();
-      if (live.current.paused) return;
+      // paused, or typing in a field / using a dialog: the keys are not for walking
+      if (live.current.paused || belongsToControl(k, e.target)) return;
       if (k === "shift") keys.current.add("run");
       const action = KEYMAP[k];
       if (action) {
@@ -95,7 +96,7 @@ export default function Player({
         keys.current.add(action);
         return;
       }
-      if ((k === "e" || k === "enter") && !e.repeat && !belongsToControl(k, e.target) && near.current) {
+      if ((k === "e" || k === "enter") && !e.repeat && near.current) {
         e.preventDefault();
         keys.current.clear();
         live.current.onInteract?.({ type: near.current.type, id: near.current.id });

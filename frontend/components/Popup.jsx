@@ -41,6 +41,7 @@ function Badges({ invention, room }) {
 
 const SECTIONS = [
   ["story", "L'histoire"],
+  ["historicalContext", "Le contexte"],
   ["impact", "L'impact"],
   ["funFact", "Le saviez-vous ?"],
 ];
@@ -153,7 +154,7 @@ export default function PopupHost() {
   const last = useRef(null);
   if (popup) last.current = popup;
   const shown = popup ?? last.current;
-  const wide = shown?.type === "invention";
+  const wide = shown?.type === "invention" || (shown?.type === "station" && shown.id === "guide-ia"); // the Guide IA chat needs room
   const t = reduced ? { duration: 0 } : { duration: 0.18, ease: [0.2, 0.8, 0.2, 1] };
 
   return (

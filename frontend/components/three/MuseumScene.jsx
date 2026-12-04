@@ -8,6 +8,7 @@ import Frame from "./Frame";
 import Station from "./Station";
 import Player from "./Player";
 import RoomDecor, { RoomAmbience } from "./RoomDecor";
+import GuideWaypoint from "./GuideWaypoint";
 import { Sparkles } from "@react-three/drei";
 import {
   ROOM_CELLS,
@@ -64,7 +65,7 @@ function Ready({ onReady }) {
   return null;
 }
 
-export default function MuseumScene({ data, paused, reducedMotion, nearId, onNear, onRoom, onInteract, onReady }) {
+export default function MuseumScene({ data, paused, reducedMotion, nearId, guideTarget, onNear, onRoom, onInteract, onReady }) {
   const { frames, stations, designs, interactables } = useExhibits(data);
   // dev only: lets the browser tests walk to any frame / station by its id
   useEffect(() => {
@@ -143,6 +144,8 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, onNea
               reducedMotion={reducedMotion}
             />
           ))}
+          {/* Guide IA "Me guider": glowing route + ring at the exhibit */}
+          {guideTarget && <GuideWaypoint target={guideTarget} startPos={guideTarget.startPos} reducedMotion={reducedMotion} />}
           <Player
             spawn={SPAWN}
             paused={paused}

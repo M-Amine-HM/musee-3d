@@ -126,7 +126,7 @@ with sync_playwright() as p:
             check("popup ARNm: image, alt, story and impact", len(pimg) == 1 and pimg[0]["ok"] and pimg[0]["alt"].startswith("Flacon") and "l'impact" in txt.lower() and "très rapidement" in txt, str(pimg))
             D = "[role=dialog][data-state=open]"
             toast = page.locator("[role=status]").all_inner_texts()
-            check("reward: 'Nouvelle découverte !' toast with the count", any("Nouvelle découverte" in t and "Vaccin à ARN messager" in t and "/ " in t for t in toast), str(toast)[:120])
+            check("reward: 'Nouvelle découverte !' toast with the count", any("nouvelle découverte" in t.lower() and "Vaccin à ARN messager" in t and "/ " in t for t in toast), str(toast)[:120])
             page.get_by_role("button", name="Invention suivante").click()
             page.wait_for_timeout(300)
             check("popup: 'Invention suivante' → next of the room (2028)", page.locator(D + " h2").inner_text() == "Organe imprimé en 3D", page.locator(D + " h2").inner_text())

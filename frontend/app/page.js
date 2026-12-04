@@ -74,7 +74,21 @@ export default function Home() {
             Perdu dans le musée ? Le Guide IA répond à vos questions sur les inventions, vous propose un parcours et
             vous aide à vous repérer, dans la visite 3D comme dans la vue classique.
           </p>
+          <ul className={styles.pillars}>
+            <li>
+              <strong>Expliquer</strong> : chaque invention, à votre niveau, à partir des fiches du musée.
+            </li>
+            <li>
+              <strong>Planifier</strong> : un parcours selon votre temps et vos thèmes favoris.
+            </li>
+            <li>
+              <strong>Trouver</strong> : une exposition par mot-clé, salle ou sujet, et le chemin pour y aller.
+            </li>
+          </ul>
           <GuideButton className={`btn btn-primary ${styles.guideButton}`}>Parler au Guide IA</GuideButton>
+          <Link href="/comment-ca-marche" className={styles.guideLink}>
+            Comment marche notre copilote ?
+          </Link>
         </aside>
       </main>
 
@@ -84,7 +98,7 @@ export default function Home() {
           <span aria-hidden="true"> · </span>
           <Link href="/credits">Crédits</Link>
           <span aria-hidden="true"> · </span>
-          <Link href="/copilote">Comment marche notre copilote ?</Link>
+          <Link href="/comment-ca-marche">Comment marche notre copilote ?</Link>
         </nav>
       </footer>
     </div>

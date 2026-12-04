@@ -102,7 +102,7 @@ export default function ClassiquePage() {
               <p className={styles.roomDesc}>{room.intro ?? room.description}</p>
               <ul className={styles.grid}>
                 {list.map((inv) => (
-                  <li key={inv.id} className={`${styles.card} ${styles.cardRow} ${isFound(inv.id) ? styles.found : ""}`}>
+                  <li key={inv.id} id={`inv-${inv.id}`} className={`${styles.card} ${styles.cardRow} ${isFound(inv.id) ? styles.found : ""}`}>
                     {/* the image keeps its alt text; the button below covers the whole card */}
                     <InventionImage invention={inv} size="thumb" faded={!!inv.future && !inv.restored} />
                     <span className={styles.cardText}>
@@ -131,6 +131,7 @@ export default function ClassiquePage() {
       </main>
 
       <footer className={styles.footer}>
+        <Link href="/comment-ca-marche">Comment marche notre copilote ?</Link> ·{" "}
         <Link href="/credits">Crédits</Link> · Illustrations générées par IA (Gemini)
       </footer>
 

@@ -1,0 +1,132 @@
+.skip {
+  position: absolute;
+  left: -9999px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+}
+.skip:focus {
+  position: fixed;
+  left: var(--space-4);
+  top: var(--space-4);
+  z-index: 20;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-3) var(--space-5);
+  background: rgb(20 27 46 / 0.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+.brand {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.brand a {
+  color: var(--text);
+  text-decoration: none;
+}
+.brand a:hover {
+  color: var(--accent);
+}
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.main {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.hero h1 {
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
+  margin-bottom: var(--space-3);
+}
+.kicker {
+  margin: 0 0 var(--space-2);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.lead {
+  color: var(--text-muted);
+  font-size: 1.0625rem;
+  margin: 0;
+}
+.lead strong {
+  color: var(--text);
+}
+
+.chatCard {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.catalog h2 {
+  font-size: 1.5rem;
+  margin-bottom: var(--space-2);
+}
+.catalogIntro {
+  color: var(--text-muted);
+  margin: 0 0 var(--space-4);
+}
+
+.roomGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+.roomCard {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+.roomHead {
+  margin-bottom: var(--space-2);
+}
+.roomDesc {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+  margin: 0 0 var(--space-3);
+}
+.invList {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.invList strong {
+  color: var(--text);
+}
+
+.footer {
+  text-align: center;
+  padding: var(--space-5);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}

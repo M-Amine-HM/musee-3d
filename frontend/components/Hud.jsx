@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, HelpCircle, LayoutList, Map as MapIcon, Volume2, VolumeX } from "lucide-react";
+import { Bot, Compass, HelpCircle, LayoutList, Map as MapIcon, Volume2, VolumeX, X } from "lucide-react";
 import { openGuide, useMuseumStore } from "../lib/store";
 import { byId, useMuseum } from "../lib/api";
 import Minimap from "./Minimap";
@@ -33,6 +33,8 @@ export default function Hud({ near, started }) {
   const settings = useMuseumStore((s) => s.settings);
   const setSetting = useMuseumStore((s) => s.setSetting);
   const popupOpen = useMuseumStore((s) => !!s.openPopup);
+  const guideTarget = useMuseumStore((s) => s.guideTarget);
+  const clearGuide = useMuseumStore((s) => s.clearGuide);
   const room = byId(data.rooms, currentRoom);
   const total = data.inventions.length;
   const found = data.inventions.filter((i) => discovered.includes(i.id)).length;
@@ -100,6 +102,23 @@ export default function Hud({ near, started }) {
           <HudButton icon={HelpCircle} label="Aide" pressed={help} onClick={() => setHelp((h) => !h)} />
         </nav>
       </header>
+
+      {/* Guide IA "Me guider": where the glowing route leads, and how to stop it */}
+      <div className={styles.guideZone} role="status">
+        {guideTarget && (
+          <p className={styles.guideBar}>
+            <Compass size={18} aria-hidden="true" />
+            <span>
+              Guidage vers : <strong>{guideTarget.name}</strong>
+              {guideTarget.roomName ? ` (Salle ${guideTarget.roomName})` : ""}
+            </span>
+            <button type="button" className={styles.guideClear} onClick={clearGuide}>
+              <X size={16} aria-hidden="true" /> Arrêter
+              <span className="visually-hidden"> le guidage</span>
+            </button>
+          </p>
+        )}
+      </div>
 
       <div className={styles.hintZone} role="status">
         {near && !popupOpen && (

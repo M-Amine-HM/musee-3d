@@ -1,0 +1,120 @@
+.panel {
+  position: absolute;
+  top: 120px; /* under the HUD header */
+  right: var(--space-4);
+  width: min(360px, calc(100vw - 32px));
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: rgb(20 27 46 / 0.94);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px rgb(34 211 238 / 0.16), 0 12px 32px rgb(0 0 0 / 0.45);
+  z-index: var(--z-hud);
+  animation: slideIn 200ms var(--ease);
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.windowControls {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.iconBtn {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.title {
+  font-size: 1.15rem;
+  margin: 0 0 var(--space-2);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.year {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.futureTag {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.desc {
+  margin: 0 0 var(--space-4);
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.reopenWrap {
+  position: absolute;
+  top: 120px; /* under the HUD header */
+  right: var(--space-4);
+  z-index: var(--z-hud);
+}
+
+.reopenBtn {
+  background: rgb(20 27 46 / 0.92);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 640px) {
+  .panel,
+  .reopenWrap {
+    top: auto;
+    bottom: 108px;
+    right: var(--space-3);
+    left: var(--space-3);
+    width: auto;
+  }
+}

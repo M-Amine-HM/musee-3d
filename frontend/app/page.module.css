@@ -225,3 +225,28 @@
     left: 50%;
   }
 }
+
+/* the Guide IA's three missions (from the copilot team) */
+.pillars {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding-left: var(--space-5);
+  color: var(--text-muted);
+  text-align: left;
+}
+.pillars strong {
+  color: var(--text);
+}
+.guideLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guideLink:hover {
+  color: var(--text);
+}
