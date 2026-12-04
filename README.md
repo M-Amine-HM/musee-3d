@@ -1,8 +1,22 @@
-# Musée du Futur 2046 — prototype 3D
+# Musée du Futur 2046
 
-Nuit de l'Info 2026. A virtual museum of humanity's achievements from 2006 to 2046:
-walk a character through a 3D museum (third-person), read the inventions on the walls and
-reach the 4 partner-challenge stations. There's also an accessible classic view with no 3D.
+**Site en ligne : https://musee-3d.vercel.app/ · Code : https://github.com/M-Amine-HM/musee-3d**
+
+Projet de la Nuit de l'Info 2026 (équipe EPI_Deadline_FC), sujet national « Musée des réussites de
+l'Humanité 2006–2046 ». Une IA mystérieuse nous a envoyés en 2046 et nos souvenirs du futur
+s'effacent : le visiteur parcourt un musée 3D (6 salles, 27 inventions réelles et imaginées),
+suit des visites guidées, restaure des souvenirs et relève les 4 défis partenaires (CGI, Copilote
+Responsable, BGH, Capgemini). Une vue classique accessible, sans 3D, présente tout le contenu.
+
+## Fonctionnalités
+- 6 salles thématiques (Santé, Espace, Planète, IA & Numérique, Énergie, Vie quotidienne) et 27 inventions :
+  réelles (2006–2026) et imaginées (2026–2046, « souvenirs du futur »).
+- Visites guidées et exposition temporaire : `/visites`. Collection insolite : `/souvenirs-perdus`.
+- Visiteurs (PNJ) qui marchent dans le musée et sont solides (collisions physiques).
+- Éclairage de galerie réaliste, ombres, reflets ; qualité **auto / haute / éco** (bouton dans le HUD).
+- Vue classique accessible (`/classique`) : clavier, lecteur d'écran, `prefers-reduced-motion` respecté.
+- Contrôles tactiles sur mobile (joystick + bouton E). Son désactivé par défaut (bouton « Son »).
+- 4 défis partenaires entièrement implémentés (voir le tableau plus bas).
 
 | Part | Stack | Port |
 |---|---|---|
@@ -21,7 +35,7 @@ Needs Node.js 20 or newer.
 ```bash
 # terminal 1: API
 cd backend
-cp .env.example .env        # add OPENAI_API_KEY for the CGI croupier (server-side only)
+cp .env.example .env        # add GEMINI_API_KEY (Guide IA) and OPENAI_API_KEY (CGI croupier), server-side only
 npm install
 npm run dev                 # http://localhost:4001/api/health → {"status":"ok"}
 
@@ -52,6 +66,11 @@ and shows a **"Mode hors ligne"** notice.
 | Copilote Responsable (École Polytechnique de Sousse) | robot "Guide IA" + HUD button, home block | `/comment-ca-marche` (how it works, model, data, limits), `/guide-ia` |
 | BGH — Data Detective | ticket desk "Visiteurs aujourd'hui" | `/verification` |
 
+### Prends tes ailes (Red Bull) — techniques
+Images WebP ≤ 800 px (`npm run images`) ; la 3D n'est chargée que sur ses pages (`next/dynamic`, `ssr: false`) ;
+mode éco (pas de post-traitement, de reflets ni d'ombres temps réel) ; lumière d'environnement locale
+(Lightformers, aucun fichier HDR à télécharger) ; objets du musée construits en primitives (aucun modèle 3D lourd).
+
 ### The 3 Copilote jury questions (reproducible on `/comment-ca-marche`)
 1. « Explique-moi cette invention comme si j'avais 10 ans. » (opened from the CRISPR card)
 2. « J'ai 10 minutes. Je m'intéresse à l'espace et à l'énergie. Peux-tu planifier ma visite ? »
@@ -64,46 +83,53 @@ and shows a **"Mode hors ligne"** notice.
 | GET | `/api/rooms` | the 7 rooms (hall + 6) |
 | GET | `/api/inventions` (`?room=sante`) | inventions, optionally for one room |
 | GET | `/api/stations` | the 4 challenge stations |
+| POST | `/api/ai/guide` | Guide IA (Gemini, with local fallback) |
+| GET | `/api/ai/status`, `/api/ai/metrics` | AI configured? number of AI calls |
 | POST | `/api/casino/ai` | CGI prediction, Oracle hint, or level-based invention explanation |
 
-The CGI challenge calls the OpenAI Responses API through a shared backend helper. Set `OPENAI_API_KEY`
-and optionally `OPENAI_MODEL` in `backend/.env`; the browser never receives the key. Without a key,
-the wheel remains playable and marks the AI as unavailable while using the invention's museum story.
+**AI providers (server-side only, the browser never receives a key; both have a degraded mode):**
+- **Guide IA** (`POST /api/ai/guide`, `backend/services/aiGuide.js`): Google Gemini, key `GEMINI_API_KEY`,
+  model `GEMINI_MODEL` (default `gemini-3.5-flash-lite`). Without a key it answers from local data.
+- **CGI Roue du Futur** (`POST /api/casino/ai`, shared helper `backend/lib/ai.js`): OpenAI Responses API,
+  key `OPENAI_API_KEY`, model `OPENAI_MODEL` (default `gpt-6-luna`). Without a key the wheel stays
+  playable and uses the invention's museum story.
 
 ## 2. Controls (in `/musee`)
 
 | Key | Action |
 |---|---|
 | ↑ ↓ ← → or **ZQSD** (AZERTY) / **WASD** (QWERTY) | walk (the character turns toward where it walks; the camera swings behind it) |
+| **Maj (Shift)** | run |
 | **E** or **Entrée** | open the frame or station you are standing in front of |
 | **Échap** | close the popup and get control back |
 | ↓ alone | walk back toward the camera (handy for turning around) |
 
-The HUD shows the current room. The "Guide IA" button opens the robot from anywhere.
+HUD buttons: Guide IA, Visites, Vue classique, minimap, **Son** (off by default, saved), **Qualité**
+(auto / haute / éco), Aide. **On mobile:** a joystick (bottom left) walks, the **E** button interacts,
+**Courir** toggles run; the classic view stays reachable.
 
-## 3. How the code is organised
+## 3. How the code is organised (for developers)
 
 ```
 frontend/
-  app/page.js, app/musee/page.js, app/classique/page.js, app/layout.js
-  components/three/MuseumScene.jsx  Canvas, lights, physics (client only, via next/dynamic ssr:false)
-  components/three/Rooms.jsx        floors, walls + colliders, doorways, room names, lights
-  components/three/Frame.jsx        one invention frame
-  components/three/Station.jsx      one challenge station (wheel, arcade, robot, desk)
-  components/three/Player.jsx       character + keyboard + camera follow + "near" detection
-  components/Modal.jsx              accessible popup (<dialog>, focus trap, Échap, focus restored)
-  components/Popup.jsx              usePopup(): open(), openStation(id), openInvention(id)
-  components/StationContent.jsx     station content (placeholder now, real challenges later)
-  components/Hud.jsx                HUD above the canvas
-  lib/api.js                        fetch helpers + local fallback (useMuseum hook)
-  lib/layout.js                     floor plan: rooms, walls, frame & station positions
+  app/            pages: /, /musee, /classique, /roue, /casse-site, /verification, /visites,
+                  /souvenirs-perdus, /comment-ca-marche, /guide-ia, /credits, /accessibilite
+  components/three/  MuseumScene (Canvas, lights, physics), Rooms, Frame, Station, RoomDecor,
+                     Realism (lighting, shadows, quality), Player + Humanoid (low-poly visitor), Npcs
+  components/challenges/  RoueDuFutur (CGI), CasseSite* (Capgemini)
+  components/     Hud, Popup (Radix dialog), StationContent (registers the challenges),
+                  AiGuideAssistant (Copilote), DataDetective (BGH), TouchControls
+  lib/            api.js (fetch + offline copy), layout.js (floor plan), store.js (zustand, persisted),
+                  tours.js (guided tours + exhibition)
 backend/
-  server.js, data/museum.json, .env.example
+  server.js, data/museum.json, lib/ai.js (OpenAI helper, CGI), services/aiGuide.js (Gemini, Guide IA)
 ```
 
-How the 3D scene talks to React: `Player` calls `onInteract({ type, id })` when the
-visitor presses E near something (`type` is `"invention"` or `"station"`). The page opens
-the popup and passes `paused` back to the scene, which stops the character.
+The 3D scene talks to React through `onInteract({ type, id })` (E near something); the page opens the
+popup and passes `paused` back to the scene. The player is a low-poly humanoid built from primitives
+(`Humanoid.jsx`); the old capsule stays as a fallback behind `USE_HUMANOID` in `Player.jsx`.
+The 4 challenges live in `components/challenges/` (and `AiGuideAssistant.jsx`, `DataDetective.jsx`)
+and are registered in `components/StationContent.jsx` (`CHALLENGES`).
 
 ## 4. Add a room or an invention
 
@@ -111,8 +137,7 @@ the popup and passes `paused` back to the scene, which stops the character.
 1. Add an object to `inventions` in `backend/data/museum.json`:
    `{ "id": "mon-invention", "room": "sante", "name": "…", "year": 2030, "future": true, "story": "…" }`
 2. Copy the data to the frontend's offline copy: `cd frontend && npm run sync-data`.
-3. Each room shows up to **3** frames on its back wall (`framePlacements` in `lib/layout.js`).
-   To show more, add slots there, e.g. on the side walls.
+3. Each room shows up to **5** frames (`FRAME_SLOTS` in `lib/layout.js`). To show more, add slots there.
 
 **Image of an invention:**
 1. Drop the file in `frontend/public/images/inventions/`, named `year-short-name` (for example
@@ -133,72 +158,10 @@ year) is shown instead, never a broken image. Illustrations are credited on `/cr
    `WALLS` and its doorway to the walls it shares. Update `roomAt(x, z)` so the HUD knows it.
    The plan is drawn at the top of that file.
 
-## 5. Swap the capsule for an animated .glb character
+## 5. Deployment (deployed: Vercel frontend + Render API)
 
-The character's look is one component: `CapsuleCharacter` in `components/three/Player.jsx`.
-Physics, keys and camera don't depend on it. Its front must face **+z**, with its feet at y = 0.
-
-1. Put the model in `frontend/public/models/visitor.glb` (with `Idle` and `Walk` animations).
-   Compress it first if it is large (see the `threejs-asset-pipeline` skill).
-2. Create `components/three/GlbCharacter.jsx`. This is a starting point; it hasn't been run yet
-   because there is no model. Check the animation names your file really has (`console.log(Object.keys(actions))`).
-
-```jsx
-"use client";
-import { useEffect, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
-import { useAnimations, useGLTF } from "@react-three/drei";
-
-export default function GlbCharacter({ movingRef }) {
-  const group = useRef();
-  const { scene, animations } = useGLTF("/models/visitor.glb");
-  const { actions } = useAnimations(animations, group);
-  const current = useRef(null);
-  const play = (name) => {
-    if (current.current === name || !actions[name]) return;
-    actions[current.current]?.fadeOut(0.2);
-    actions[name].reset().fadeIn(0.2).play();
-    current.current = name;
-  };
-  useEffect(() => play("Idle"), [actions]);
-  useFrame(() => play(movingRef.current ? "Walk" : "Idle")); // no setState per frame
-  return <primitive ref={group} object={scene} scale={1} />;
-}
-useGLTF.preload("/models/visitor.glb");
-```
-
-3. In `Player.jsx`, replace `<CapsuleCharacter />` with `<GlbCharacter movingRef={movingRef} />`.
-   `movingRef` already exists and is `true` while the character walks. If the model faces
-   −z, wrap it in `<group rotation-y={Math.PI}>`.
-
-## 6. Plug a real challenge into a station
-
-All 4 stations go through **`components/StationContent.jsx`**, from the 3D scene, the HUD
-button and `/classique` alike.
-
-1. Create the challenge, e.g. `components/challenges/RoueDuFutur.jsx`. It receives `{ station }`
-   (id, name, partner, challenge, description from `museum.json`).
-2. Register it in `CHALLENGES` in `StationContent.jsx`:
-   ```js
-   import RoueDuFutur from "./challenges/RoueDuFutur";
-   const CHALLENGES = { "roue-du-futur": RoueDuFutur };
-   ```
-3. Done: pressing E at the wheel, or clicking it in `/classique`, now shows the real challenge.
-
-| Station id | Partner — challenge | 3D object |
-|---|---|---|
-| `roue-du-futur` | CGI — "All in sur l'expérience utilisateur" | big wheel in the hall |
-| `guide-ia` | École Polytechnique de Sousse — "Copilote Responsable" | robot near the entrance |
-| `visiteurs` | BGH — "Data Detective" | ticket desk at the entrance |
-| `briser-les-cadres` | Capgemini — "Casse-site" | arcade cabinet in the hall |
-
-Keep the challenge keyboard-usable: the popup is a native `<dialog>`, so Tab and Échap already work.
-Movement stays paused while the popup is open, so the challenge can use the arrow keys freely.
-
-## 7. Deployment (deployed: Vercel frontend + Render API)
-
-- Frontend (Vercel): **<URL Vercel : à renseigner>**
-- Backend (Render): **<URL Render : à renseigner>** — check `/api/health`
+- Frontend (Vercel): https://musee-3d.vercel.app
+- Backend (Render) : voir `/api/health` (URL Render non renseignée ici)
 
 Steps used:
 
@@ -221,7 +184,7 @@ Steps used:
 
 Even if the API is down, the site still works from its local copy and shows "Mode hors ligne".
 
-## 8. Tests done
+## 6. Tests done
 - Browser test (Playwright, headless Chromium, real key presses only): walked into all 6 rooms,
   checked the HUD room name, the "Appuyez sur E" hint, E/Entrée to open a frame and each station,
   movement paused during the popup, Échap to close, control coming back, the walls blocking the
