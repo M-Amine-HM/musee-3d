@@ -129,7 +129,7 @@
       "year": 2028,
       "future": true,
       "story": "Souvenir du futur : une imprimante dépose, couche après couche, les propres cellules d'un patient pour fabriquer un rein. Plus besoin d'attendre un donneur, et aucun risque de rejet.",
-      "image": null,
+      "image": "/images/inventions/2028-organe-imprime-3d.webp",
       "alt": "Rein translucide en cours d'impression par une buse lumineuse",
       "description": "Projection prospective 2046 d'un organe fonctionnel bio-imprimé à partir des cellules du patient.",
       "keywords": [
@@ -161,7 +161,7 @@
       "year": 2034,
       "future": true,
       "story": "Souvenir du futur : un seul vaccin protège contre toutes les grippes, même celles qui n'existent pas encore. Les épidémies saisonnières deviennent un souvenir.",
-      "image": null,
+      "image": "/images/inventions/2034-vaccin-universel.webp",
       "alt": "Bouclier lumineux entourant un globe terrestre et des virus stylisés",
       "description": "Projection prospective 2046 d'un vaccin unique protégeant durablement contre l'ensemble des souches grippales.",
       "keywords": [
@@ -192,7 +192,7 @@
       "year": 2041,
       "future": true,
       "story": "Souvenir du futur : des robots plus petits qu'une cellule voyagent dans le sang pour détruire des tumeurs et réparer des vaisseaux, sans aucune opération.",
-      "image": null,
+      "image": "/images/inventions/2041-nanorobots-medicaux.webp",
       "alt": "Minuscules robots lumineux circulant parmi des globules rouges",
       "description": "Projection prospective 2046 de micro-dispositifs médicaux circulant dans l'organisme pour des soins ciblés sans chirurgie.",
       "keywords": [
@@ -224,7 +224,7 @@
       "year": 2015,
       "future": false,
       "story": "Pour la première fois, le premier étage d'une fusée orbitale revient se poser debout après un lancement. Réutiliser les fusées fait baisser le prix de l'accès à l'espace.",
-      "image": null,
+      "image": "/images/inventions/2015-fusee-reutilisable.webp",
       "alt": "Premier étage de fusée qui se pose debout sur une plateforme",
       "description": "Lanceur orbital dont le premier étage revient se poser verticalement après le décollage pour être réutilisé.",
       "keywords": [
@@ -287,7 +287,7 @@
       "year": 2015,
       "future": false,
       "story": "Lors de la COP21, presque tous les pays du monde s'engagent à limiter le réchauffement climatique bien en dessous de 2 °C. Un premier accord climatique vraiment universel.",
-      "image": null,
+      "image": "/images/inventions/2015-accord-paris.webp",
       "alt": "Globe terrestre entouré des drapeaux des pays signataires",
       "description": "Traité international adopté lors de la COP21 en 2015 pour limiter le réchauffement climatique mondial.",
       "keywords": [
@@ -340,7 +340,7 @@
       "year": 2034,
       "future": true,
       "story": "Souvenir du futur : des flottilles de filets solaires suivent les courants marins et récupèrent les plastiques, qui sont recyclés à bord. La grande zone de déchets du Pacifique disparaît peu à peu.",
-      "image": null,
+      "image": "/images/inventions/2034-filets-ocean.webp",
       "alt": "Filets flottants solaires qui récupèrent des déchets plastiques en mer",
       "description": "Projection prospective 2046 de systèmes solaires autonomes collectant et recyclant les plastiques marins.",
       "keywords": [
@@ -550,7 +550,7 @@
       "year": 2007,
       "future": false,
       "story": "Paris lance des milliers de vélos en libre-service accessibles jour et nuit. Le modèle se répand dans des centaines de villes et change la façon de se déplacer en ville.",
-      "image": null,
+      "image": "/images/inventions/2007-velo-libre-service.webp",
       "alt": "Rangée de vélos en libre-service à une borne en ville",
       "description": "Déploiement urbain massif de vélos partagés accessibles en continu grâce à des stations automatisées.",
       "keywords": [
@@ -611,7 +611,7 @@
       "year": 2044,
       "future": true,
       "story": "Souvenir du futur : chaque logement filtre et réutilise 100 % de son eau. Une douche, une plante, une machine à laver : la même eau tourne en boucle, propre et sans gaspillage.",
-      "image": null,
+      "image": "/images/inventions/2044-maison-eau.webp",
       "alt": "Maison transparente où l'eau circule en boucle entre douche et jardin",
       "description": "Projection prospective 2046 d'un habitat fonctionnant en circuit fermé avec recyclage intégral de l'eau domestique.",
       "keywords": [
