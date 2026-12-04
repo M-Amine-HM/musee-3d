@@ -31,6 +31,14 @@ const safeStorage = {
   },
 };
 
+// element that had the focus when the popup opened; focus goes back to it on close
+let opener = null;
+export function takeOpener() {
+  const el = opener;
+  opener = null;
+  return el;
+}
+
 export const useMuseumStore = create(
   persist(
     (set, get) => ({
@@ -49,6 +57,7 @@ export const useMuseumStore = create(
 
       openPopup: null,
       showPopup: (popup) => {
+        if (!get().openPopup && typeof document !== "undefined") opener = document.activeElement;
         set({ openPopup: popup });
         if (popup?.type === "invention") get().discover(popup.id); // opening a frame = discovering it
       },

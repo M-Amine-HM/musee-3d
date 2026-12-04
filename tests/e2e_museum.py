@@ -74,7 +74,7 @@ def through_door(w, cx, side, to_room):
 
 
 def dialog_open(page):
-    return page.evaluate("!!document.querySelector('dialog[open]')")
+    return page.evaluate("!!document.querySelector('[role=dialog][data-state=open]')")
 
 
 with sync_playwright() as p:
@@ -127,7 +127,7 @@ with sync_playwright() as p:
         page.screenshot(path=f"{OUT}/room-{rid}.png")
         page.keyboard.press("e")
         page.wait_for_timeout(300)
-        title = page.locator("dialog[open] h2").inner_text() if dialog_open(page) else ""
+        title = page.locator("[role=dialog][data-state=open] h2").inner_text() if dialog_open(page) else ""
         check(f"[{rid}] E opens the frame popup", title == first_inv, title)
         if rid == "sante":
             page.screenshot(path=f"{OUT}/popup-frame.png")
@@ -136,8 +136,8 @@ with sync_playwright() as p:
             after = w.state()
             moved = math.hypot(after["x"] - before["x"], after["z"] - before["z"])
             check("movement paused while popup is open", moved < 0.05, f"moved {moved:.3f}")
-            focused = page.evaluate("document.activeElement?.textContent")
-            check("focus moved inside popup (Fermer)", "Fermer" in (focused or ""), focused)
+            focused = page.evaluate("!!document.activeElement?.closest('[role=dialog]') && (document.activeElement.getAttribute('aria-label') || document.activeElement.textContent)")
+            check("focus moved inside popup", bool(focused), str(focused))
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
         check(f"[{rid}] Escape closes the popup", not dialog_open(page))
@@ -159,7 +159,7 @@ with sync_playwright() as p:
         check(f"[{sid}] near station", near == sid, f"near={near}")
         page.keyboard.press(key)
         page.wait_for_timeout(300)
-        txt = page.locator("dialog[open]").inner_text() if dialog_open(page) else ""
+        txt = page.locator("[role=dialog][data-state=open]").inner_text() if dialog_open(page) else ""
         check(f"[{sid}] {key} opens placeholder popup", name in txt and "Bientôt disponible" in txt, txt[:60].replace("\n", " | "))
         if sid == "roue-du-futur":
             page.screenshot(path=f"{OUT}/popup-station.png")
@@ -172,7 +172,7 @@ with sync_playwright() as p:
     # HUD Guide IA button
     page.get_by_role("button", name="Guide IA").click()
     page.wait_for_timeout(300)
-    check("HUD 'Guide IA' opens robot popup", dialog_open(page) and "Guide IA" in page.locator("dialog[open] h2").inner_text())
+    check("HUD 'Guide IA' opens robot popup", dialog_open(page) and "Guide IA" in page.locator("[role=dialog][data-state=open] h2").inner_text())
     page.keyboard.press("Escape")
     page.wait_for_timeout(250)
     focus = page.evaluate("document.activeElement?.textContent")
@@ -198,11 +198,11 @@ with sync_playwright() as p:
     check("classique: invention reachable by Tab", target is not None)
     page.keyboard.press("Enter")
     page.wait_for_timeout(300)
-    check("classique: Enter opens popup", dialog_open(page) and "CRISPR" in page.locator("dialog[open] h2").inner_text())
+    check("classique: Enter opens popup", dialog_open(page) and "CRISPR" in page.locator("[role=dialog][data-state=open] h2").inner_text())
     trapped = True
     for _ in range(4):
         page.keyboard.press("Tab")
-        inside = page.evaluate("!!document.activeElement?.closest('dialog[open]') || document.activeElement === document.body")
+        inside = page.evaluate("!!document.activeElement?.closest('[role=dialog][data-state=open]') || document.activeElement === document.body")
         trapped = trapped and inside
     check("classique: focus stays in popup on Tab", trapped)
     page.keyboard.press("Escape")

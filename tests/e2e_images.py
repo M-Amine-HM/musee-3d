@@ -108,12 +108,12 @@ with sync_playwright() as p:
             check(f"{tag}classique: CRISPR falls back to placeholder ({N_PH + 1} placeholders)", placeholders == N_PH + 1, str(placeholders))
         page.get_by_role("button", name="Les ciseaux génétiques CRISPR").click()
         page.wait_for_timeout(800)
-        pimg = page.evaluate(IMGS % "dialog[open]")
+        pimg = page.evaluate(IMGS % "[role=dialog][data-state=open]")
         if not blocked:
             check("popup: big CRISPR image with alt text", len(pimg) == 1 and pimg[0]["ok"] and pimg[0]["alt"].startswith("Double hélice"), str(pimg))
             page.screenshot(path=f"{OUT}/popup-image.png")
         else:
-            ph = page.locator("dialog[open] [role=img]")
+            ph = page.locator("[role=dialog][data-state=open] [role=img]")
             check(f"{tag}popup: placeholder with year, labelled by alt", not pimg and ph.count() == 1 and "2012" in ph.inner_text() and "Double hélice" in (ph.get_attribute("aria-label") or ""), str(pimg))
             page.screenshot(path=f"{OUT}/popup-fallback.png")
         page.keyboard.press("Escape")
@@ -121,15 +121,26 @@ with sync_playwright() as p:
         if not blocked:
             page.get_by_role("button", name="Vaccin à ARN messager").click()
             page.wait_for_timeout(800)
-            pimg = page.evaluate(IMGS % "dialog[open]")
-            txt = page.locator("dialog[open]").inner_text()
-            check("popup ARNm: image, alt, story and impact", len(pimg) == 1 and pimg[0]["ok"] and pimg[0]["alt"].startswith("Flacon") and "Impact" in txt and "très rapidement" in txt, str(pimg))
+            pimg = page.evaluate(IMGS % "[role=dialog][data-state=open]")
+            txt = page.locator("[role=dialog][data-state=open]").inner_text()
+            check("popup ARNm: image, alt, story and impact", len(pimg) == 1 and pimg[0]["ok"] and pimg[0]["alt"].startswith("Flacon") and "l'impact" in txt.lower() and "très rapidement" in txt, str(pimg))
+            D = "[role=dialog][data-state=open]"
+            page.get_by_role("button", name="Invention suivante").click()
+            page.wait_for_timeout(300)
+            check("popup: 'Invention suivante' → next of the room (2028)", page.locator(D + " h2").inner_text() == "Organe imprimé en 3D", page.locator(D + " h2").inner_text())
+            page.get_by_role("button", name="Demander au Guide IA").click()
+            page.wait_for_timeout(300)
+            t2 = page.locator(D).inner_text()
+            check("popup: 'Demander au Guide IA' opens the guide with the invention", "Guide IA" in t2 and "Organe imprimé en 3D" in t2, t2[:80])
             page.keyboard.press("Escape")
-            page.wait_for_timeout(200)
+            page.wait_for_timeout(400)
+            check("popup: Escape closes, focus back on the opener", page.locator(D).count() == 0 and page.evaluate("document.activeElement.innerText") == "Vaccin à ARN messager")
+            saved = page.evaluate("JSON.parse(localStorage.getItem('musee-2046') || '{}').state?.discoveredInventions || []")
+            check("discovered inventions saved (store + localStorage)", "vaccin-arnm" in saved and "organe-imprime-3d" in saved, str(saved))
         # a popup for an invention with image: null
         page.get_by_role("button", name="Nanorobots médicaux").click()
         page.wait_for_timeout(300)
-        ph = page.locator("dialog[open] [role=img]")
+        ph = page.locator("[role=dialog][data-state=open] [role=img]")
         check(f"{tag}popup without image: placeholder (2041)", ph.count() == 1 and "2041" in ph.inner_text())
         page.keyboard.press("Escape")
 
@@ -147,7 +158,7 @@ with sync_playwright() as p:
         page.screenshot(path=f"{OUT}/frame3d{'-fallback' if blocked else ''}.png")
         page.keyboard.press("e")
         page.wait_for_timeout(800)
-        pimg = page.evaluate(IMGS % "dialog[open]")
+        pimg = page.evaluate(IMGS % "[role=dialog][data-state=open]")
         if not blocked:
             check("3D: E on CRISPR frame → popup with the image", len(pimg) == 1 and pimg[0]["ok"], str(pimg))
         else:
@@ -158,18 +169,18 @@ with sync_playwright() as p:
             w.reach("vaccin-arnm", T, (-16.5, -13))
             page.keyboard.press("e")
             page.wait_for_timeout(800)
-            pimg = page.evaluate(IMGS % "dialog[open]")
+            pimg = page.evaluate(IMGS % "[role=dialog][data-state=open]")
             check("3D: E on ARNm frame → popup with the image", len(pimg) == 1 and pimg[0]["ok"] and pimg[0]["alt"].startswith("Flacon"), str(pimg))
             page.keyboard.press("Escape")
             page.wait_for_timeout(300)
             w.reach("sante", T, (-14, -10.5))
             page.keyboard.press("e")
             page.wait_for_timeout(500)
-            title = page.locator("dialog[open] h2").inner_text() if page.evaluate("!!document.querySelector('dialog[open]')") else ""
-            check("3D: E on the DNA case → 'La salle Santé' intro", title == "La salle Santé" and "laboratoire" in page.locator("dialog[open]").inner_text(), title)
+            title = page.locator("[role=dialog][data-state=open] h2").inner_text() if page.evaluate("!!document.querySelector('[role=dialog][data-state=open]')") else ""
+            check("3D: E on the DNA case → 'La salle Santé' intro", title == "La salle Santé" and "laboratoire" in page.locator("[role=dialog][data-state=open]").inner_text(), title)
             page.keyboard.press("Escape")
             page.wait_for_timeout(300)
-            check("3D: Escape closes the room popup", not page.evaluate("!!document.querySelector('dialog[open]')"))
+            check("3D: Escape closes the room popup", not page.evaluate("!!document.querySelector('[role=dialog][data-state=open]')"))
         # in the blocked pass, the 404 and the texture error caught by the frame are expected
         real_errors = [e for e in errors if "404" not in e and "Failed to load resource" not in e and not (blocked and "Could not load" in e)]
         check(f"{tag}no page errors (besides the simulated 404)", not real_errors, "; ".join(real_errors[:3]))

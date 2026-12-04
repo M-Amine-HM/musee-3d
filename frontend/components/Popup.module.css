@@ -1,0 +1,146 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--overlay);
+  backdrop-filter: blur(3px);
+}
+.dialog {
+  position: fixed;
+  z-index: var(--z-dialog);
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--glow-accent), var(--shadow-lg);
+}
+.dialog:focus {
+  outline: none;
+}
+.wide {
+  width: min(960px, calc(100vw - 32px));
+}
+
+.x {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: rgb(11 16 32 / 0.8);
+  color: var(--text);
+  cursor: pointer;
+}
+.x:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* invention card: image left, text right (stacked on small screens) */
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+.media {
+  min-height: 100%;
+  background: var(--bg);
+}
+.media > span {
+  height: 100%;
+  max-height: none;
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+}
+.text {
+  padding: var(--space-6) var(--space-6) var(--space-5);
+}
+.simple {
+  padding: var(--space-6) var(--space-5) var(--space-5);
+}
+
+.title {
+  font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+  margin: 0 0 var(--space-4);
+  padding-right: 48px; /* room for the × button */
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+.yearBadge {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 700 1rem/1.5 var(--font-heading);
+}
+.roomBadge {
+  padding: 2px var(--space-3);
+  border: 1px solid var(--room, var(--accent));
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--room, var(--accent)) 14%, transparent);
+  color: var(--room, var(--accent));
+  font-weight: 700;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.futureBadge {
+  padding: 2px var(--space-3);
+  border: 1px dashed var(--text-muted);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.section {
+  margin-bottom: var(--space-4);
+}
+.sectionTitle {
+  margin: 0 0 var(--space-1);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.section p,
+.body p {
+  margin: 0 0 var(--space-3);
+  line-height: 1.6;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.kbd {
+  font-size: 0.8125rem;
+  opacity: 0.85;
+}
+
+@media (max-width: 720px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+  .media > span {
+    aspect-ratio: 4 / 3;
+    max-height: 38vh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  .text {
+    padding: var(--space-5);
+  }
+}
