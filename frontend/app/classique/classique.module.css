@@ -66,10 +66,19 @@
   align-items: center;
   gap: var(--space-3);
 }
+.roomTitle:focus {
+  outline: none;
+}
 .roomBar {
   width: 6px;
   height: 1.2em;
   border-radius: 3px;
+  background: var(--room, var(--accent));
+}
+.roomCount {
+  margin-left: auto;
+  font: 600 0.9375rem/1 var(--font-body);
+  color: var(--text-muted);
 }
 .roomDesc {
   color: var(--text-muted);
@@ -108,10 +117,25 @@
   background: var(--surface-2);
 }
 .cardYear {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 1.25rem;
-  color: var(--accent);
+  color: var(--room, var(--accent));
+}
+/* discovered: a check mark + the word (not colour alone) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: rgb(74 222 128 / 0.14);
+  color: #86efac;
+  font: 600 0.8125rem/1.4 var(--font-body);
 }
 .cardTitle {
   font-weight: 700;
@@ -165,7 +189,78 @@
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+.cardRow {
+  border-top: 3px solid var(--room, var(--accent));
+}
 .cardRow:hover {
-  border-color: var(--accent);
+  border-color: var(--room, var(--accent));
   background: var(--surface-2);
+}
+.found {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 60%), var(--surface);
+}
+
+/* discovery progress */
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
+}
+.progress strong {
+  color: var(--text);
+}
+.meter {
+  flex: 0 1 220px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--dur-slow) var(--ease);
+}
+
+/* room chips */
+.rooms ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+.chip::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--room);
+}
+.chip:hover {
+  border-color: var(--room);
+  background: var(--surface-2);
+}
+.section {
+  scroll-margin-top: var(--space-5);
 }

@@ -1,8 +1,9 @@
 "use client";
 // /classique — accessible list view: every room, invention and station, no 3D.
 import Link from "next/link";
+import { Bot, Box, CheckCircle2 } from "lucide-react";
 import { RoomTag } from "../../components/Popup";
-import { openInvention, openStation } from "../../lib/store";
+import { openInvention, openStation, useMuseumStore } from "../../lib/store";
 import { useMuseum } from "../../lib/api";
 import InventionImage from "../../components/InventionImage";
 import styles from "./classique.module.css";
@@ -11,6 +12,9 @@ export default function ClassiquePage() {
   const data = useMuseum();
   const rooms = data.rooms.filter((r) => r.id !== "hall");
   const hall = data.rooms.find((r) => r.id === "hall");
+  const discovered = useMuseumStore((s) => s.discoveredInventions);
+  const isFound = (id) => discovered.includes(id);
+  const found = data.inventions.filter((i) => isFound(i.id)).length;
 
   return (
     <>
@@ -23,10 +27,10 @@ export default function ClassiquePage() {
         </p>
         <nav aria-label="Navigation principale" className={styles.nav}>
           <Link href="/musee" className="btn btn-secondary btn-small">
-            Visite 3D
+            <Box size={18} aria-hidden="true" /> Visite 3D
           </Link>
           <button type="button" className="btn btn-primary btn-small" onClick={() => openStation("guide-ia")}>
-            <span aria-hidden="true">🤖</span> Guide IA
+            <Bot size={18} aria-hidden="true" /> Guide IA
           </button>
         </nav>
       </header>
@@ -38,6 +42,26 @@ export default function ClassiquePage() {
           bornes de défis. Chaque bouton ouvre une fenêtre ; la touche Échap la ferme.
         </p>
         {data.offline && <p className="offline">Mode hors ligne — données locales</p>}
+
+        <p className={styles.progress} aria-live="polite">
+          Inventions découvertes : <strong>{found} / {data.inventions.length}</strong>
+          <span className={styles.meter} aria-hidden="true">
+            <span style={{ width: `${(found / Math.max(1, data.inventions.length)) * 100}%` }} />
+          </span>
+        </p>
+
+        {/* quick jump to a room, each chip in its room colour */}
+        <nav aria-label="Salles du musée" className={styles.rooms}>
+          <ul>
+            {rooms.map((room) => (
+              <li key={room.id}>
+                <a href={`#salle-${room.id}`} className={styles.chip} style={{ "--room": room.color }}>
+                  {room.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
         <section aria-labelledby="bornes" className={styles.section}>
           <h2 id="bornes">{hall?.name ?? "Hall d'entrée"} — bornes de défis</h2>
@@ -62,19 +86,34 @@ export default function ClassiquePage() {
         {rooms.map((room) => {
           const list = data.inventions.filter((i) => i.room === room.id).sort((a, b) => a.year - b.year);
           return (
-            <section key={room.id} aria-labelledby={`salle-${room.id}`} className={styles.section}>
-              <h2 id={`salle-${room.id}`} className={styles.roomTitle}>
-                <span className={styles.roomBar} style={{ background: room.color }} aria-hidden="true" />
+            <section
+              key={room.id}
+              aria-labelledby={`salle-${room.id}`}
+              className={styles.section}
+              style={{ "--room": room.color }}
+            >
+              <h2 id={`salle-${room.id}`} className={styles.roomTitle} tabIndex={-1}>
+                <span className={styles.roomBar} aria-hidden="true" />
                 {room.name}
+                <span className={styles.roomCount}>
+                  {list.filter((i) => isFound(i.id)).length} / {list.length} découvertes
+                </span>
               </h2>
               <p className={styles.roomDesc}>{room.intro ?? room.description}</p>
               <ul className={styles.grid}>
                 {list.map((inv) => (
-                  <li key={inv.id} className={`${styles.card} ${styles.cardRow}`}>
+                  <li key={inv.id} className={`${styles.card} ${styles.cardRow} ${isFound(inv.id) ? styles.found : ""}`}>
                     {/* the image keeps its alt text; the button below covers the whole card */}
                     <InventionImage invention={inv} size="thumb" faded={!!inv.future && !inv.restored} />
                     <span className={styles.cardText}>
-                      <span className={styles.cardYear}>{inv.year}</span>
+                      <span className={styles.cardYear}>
+                        {inv.year}
+                        {isFound(inv.id) && (
+                          <span className={styles.badge}>
+                            <CheckCircle2 size={16} aria-hidden="true" /> Découverte
+                          </span>
+                        )}
+                      </span>
                       <button type="button" className={styles.cardButton} onClick={() => openInvention(inv.id)}>
                         {inv.name}
                       </button>
