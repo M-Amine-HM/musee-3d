@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import Hud from "../../components/Hud";
 import LoadingScreen from "../../components/LoadingScreen";
+import RoomTitle from "../../components/RoomTitle";
 import { useMuseumStore } from "../../lib/store";
 import { useMuseum } from "../../lib/api";
 import { useReducedMotion } from "../../lib/useReducedMotion";
@@ -44,6 +45,7 @@ export default function MuseePage() {
         />
       </div>
 
+      <RoomTitle enabled={started && !popup} />
       <Hud near={popup ? null : near} started={started} />
 
       <LoadingScreen sceneReady={sceneReady} />

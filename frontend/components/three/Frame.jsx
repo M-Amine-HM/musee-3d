@@ -5,6 +5,7 @@
 // faded = a "fading memory" (future invention not restored yet): dimmed picture + light particles.
 import { Component, Suspense } from "react";
 import { Sparkles, Text, useTexture } from "@react-three/drei";
+import * as THREE from "three";
 import { FONT } from "./Rooms";
 
 const IMG = 1.7; // square picture
@@ -13,6 +14,37 @@ const LABEL_W = 2.0;
 const LABEL_H = 0.56;
 const LABEL_Y = -(IMG / 2 + B + 0.14 + LABEL_H / 2);
 const TEAL = "#22d3ee";
+const BEAM_H = 1.9; // fake spotlight: from the fixture above the frame down to the picture
+
+/** Fake spotlight: a half-cone of additive light against the wall (no real light = cheap). */
+function Beam({ color, active }) {
+  return (
+    <group position={[0, IMG / 2 + B + 0.55, 0]}>
+      {/* the fixture */}
+      <mesh position={[0, 0.02, 0.1]}>
+        <boxGeometry args={[0.5, 0.08, 0.2]} />
+        <meshStandardMaterial color="#1e293b" roughness={0.5} />
+      </mesh>
+      <mesh position={[0, -0.025, 0.1]} rotation-x={Math.PI / 2}>
+        <planeGeometry args={[0.42, 0.12]} />
+        <meshBasicMaterial color={color} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, -BEAM_H / 2, 0.02]}>
+        {/* open half-cone facing into the room: thetaStart -π/2 … +π/2 */}
+        <coneGeometry args={[1.05, BEAM_H, 24, 1, true, -Math.PI / 2, Math.PI]} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={active ? 0.16 : 0.07}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+}
 
 /** Catches a texture that fails to load and shows the placeholder instead. */
 class TextureBoundary extends Component {
@@ -76,8 +108,10 @@ export default function Frame({ invention, color, position, rotationY, active, f
       {/* border (glows brighter when the visitor is close) */}
       <mesh position={[0, 0, 0.01]}>
         <planeGeometry args={[IMG + 2 * B, IMG + 2 * B]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={active ? 1.4 : 0.5} />
+        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={active ? 2.2 : 0.5} />
       </mesh>
+
+      <Beam color={color} active={active} />
 
       {invention.image ? (
         <TextureBoundary fallback={placeholder}>
@@ -90,13 +124,13 @@ export default function Frame({ invention, color, position, rotationY, active, f
       )}
 
       {/* fading memory: a few specks of light drifting around the frame (still if reduced motion) */}
-      {faded && (
+      {faded && !reducedMotion && (
         <Sparkles
           count={18}
           scale={[IMG + 0.7, IMG + 0.7, 0.5]}
           position={[0, 0, 0.25]}
           size={3}
-          speed={reducedMotion ? 0 : 0.35}
+          speed={0.35}
           opacity={0.7}
           color="#a5f3fc"
         />

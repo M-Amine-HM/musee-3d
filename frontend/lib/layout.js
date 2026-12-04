@@ -177,15 +177,16 @@ export function centerpieceInteractPoint(roomId) {
   return { x, z };
 }
 
-/** Points of the glowing floor path (local): doorway, then the spot in front of each frame. */
+/** Points of the glowing floor path (local): doorway, then the spot in front of each frame.
+ * Every room has one (default start just inside the doorway); the hall has none. */
 export function lightPathPoints(roomId, count) {
+  if (roomId === "hall" || !ROOM_CELLS[roomId]) return [];
   const design = ROOM_DESIGNS[roomId];
-  if (!design?.lightPath) return [];
-  const stops = design.frames.slice(0, count).map(({ wall, along }) => {
+  const stops = (design?.frames ?? FRAME_SLOTS).slice(0, count).map(({ wall, along }) => {
     const { p, n } = SLOT[wall](along);
     return [p[0] + n[0] * FRAME_REACH, p[1] + n[1] * FRAME_REACH];
   });
-  return [design.lightPath.start, ...stops];
+  return [design?.lightPath?.start ?? [0, 5.6], ...stops];
 }
 
 export const ROOM_INNER_HALF = IN;

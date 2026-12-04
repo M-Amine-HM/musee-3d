@@ -90,7 +90,7 @@ function Floor({ theme }) {
 }
 
 // ---------- walls: dark panels with seams + a light strip along the top ----------
-function WallPanels({ theme }) {
+export function WallPanels({ theme }) {
   const h = WALL_HEIGHT;
   const len = IN * 2;
   const seams = [];
@@ -133,7 +133,7 @@ function WallPanels({ theme }) {
 }
 
 // ---------- guided light path: doorway → frame 1 → … → frame N, numbered stops ----------
-function LightPath({ points, theme }) {
+export function LightPath({ points, theme }) {
   return (
     <group position={[0, 0.012, 0]}>
       {points.slice(1).map((p, i) => {
@@ -334,6 +334,25 @@ export default function RoomDecor({ roomId, design, frameCount, reducedMotion, c
       <pointLight position={[0, 3.6, 0]} color={theme.light} intensity={12} distance={16} decay={1.2} />
       <pointLight position={[-4.4, 3.3, 0]} color={theme.frameLight} intensity={5} distance={7} decay={1.3} />
       <pointLight position={[2, 3.3, -4.4]} color={theme.frameLight} intensity={5} distance={8} decay={1.3} />
+    </group>
+  );
+}
+
+/**
+ * A room without a design: the same light strips on the walls and the glowing floor path
+ * as the themed rooms, in the room colour, plus a soft tint light. Cheap: planes + 2 lights.
+ */
+export function RoomAmbience({ room, frameCount }) {
+  const path = useMemo(() => lightPathPoints(room.id, frameCount), [room.id, frameCount]);
+  const theme = useMemo(() => ({ wall: "#161e36", strip: room.color }), [room.color]);
+  if (!ROOM_CELLS[room.id] || room.id === "hall") return null;
+  const [wx, wz] = toWorld(room.id, [0, 0]);
+  return (
+    <group position={[wx, 0, wz]} rotation-y={toWorldRot(room.id, 0)}>
+      <WallPanels theme={theme} />
+      {path.length > 1 && <LightPath points={path} theme={theme} />}
+      {/* coloured wash from the back of the room (the main room light is in Rooms.jsx) */}
+      <pointLight position={[0, 2.2, -4.5]} color={room.color} intensity={6} distance={11} decay={1.4} />
     </group>
   );
 }

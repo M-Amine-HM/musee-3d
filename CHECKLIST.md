@@ -1,7 +1,7 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 47 / Total 57**
-Next step: UI/UX update, Part 3 (3D atmosphere), then 6 → 7 → 8.
+**Done 48 / Total 57**
+Next step: UI/UX update, Part 6 (onboarding), then 7 → 8.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
 
@@ -71,7 +71,7 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] Shared state `lib/store.js` (zustand): current room, discovered inventions, open popup, settings; progress + settings saved in localStorage
 - [x] Part 1 — Home: hero + story, 2006 → 2046 timeline background (still with reduced motion), 3 buttons, Guide IA block, footer (Accessibilité · Crédits · Copilote) (tested, keyboard + mobile)
 - [x] Part 2 — Loading screen « Chargement des souvenirs du futur… » with accessible progress bar (drei useProgress, never goes back) (tested)
-- [ ] Part 3 — 3D atmosphere (room lights, fog, floor strips, frame lights, room title)
+- [x] Part 3 — 3D atmosphere: room-colour lights + wall strips + floor path in every room, softer fog, fake spotlight beam per frame (no real lights), stronger glow when near, room title 2 s (instant under reduced motion), particles off under reduced motion
 - [x] Part 4 — HUD: room name in its colour, « Inventions découvertes : X / N » (N = inventions in the data, 27 today), lucide icon buttons Vue classique · Guide IA · Minimap · Son · Aide (aria-pressed, icon-only under 1100px with hidden labels), minimap (rooms + player dot and direction, hideable), controls help fades after 10 s, H / Aide toggles it, Maj = courir (tested)
 - [x] Part 5 — Invention popup: Radix Dialog + framer-motion (instant with reduced motion), image left / text right (stacked on mobile), year + room badges, sections L'histoire / L'impact / Le saviez-vous ? (hidden if empty), « Demander au Guide IA » (passes the invention as context), « Invention suivante », focus back to the opener; marks the invention discovered; station + room popups in the same style (tested)
 - [ ] Part 6 — Onboarding (3 tips, first visit)

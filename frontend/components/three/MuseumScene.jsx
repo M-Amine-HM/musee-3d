@@ -7,8 +7,10 @@ import Rooms from "./Rooms";
 import Frame from "./Frame";
 import Station from "./Station";
 import Player from "./Player";
-import RoomDecor from "./RoomDecor";
+import RoomDecor, { RoomAmbience } from "./RoomDecor";
+import { Sparkles } from "@react-three/drei";
 import {
+  ROOM_CELLS,
   ROOM_DESIGNS,
   SPAWN,
   STATION_PLACEMENTS,
@@ -78,9 +80,11 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, onNea
       aria-label="Vue 3D du musée. Utilisez la vue classique pour une version sans 3D."
     >
       <color attach="background" args={["#0b1020"]} />
-      <fog attach="fog" args={["#0b1020", 30, 75]} />
-      <ambientLight intensity={0.8} />
-      <hemisphereLight args={["#a5c8ff", "#0b1020", 0.6]} />
+      {/* soft fog: rooms seen through a doorway fade a little, for depth */}
+      <fog attach="fog" args={["#0b1020", 16, 52]} />
+      {/* low white light: each room's colour comes from its own lights */}
+      <ambientLight intensity={0.5} />
+      <hemisphereLight args={["#a5c8ff", "#0b1020", 0.45]} />
       <Suspense fallback={null}>
         <Physics gravity={[0, -9.81, 0]}>
           <Rooms rooms={data.rooms} />
@@ -106,6 +110,29 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, onNea
               centerpieceActive={nearId === d.room.id}
             />
           ))}
+          {data.rooms
+            .filter((r) => !ROOM_DESIGNS[r.id])
+            .map((r) => (
+              <RoomAmbience key={r.id} room={r} frameCount={frames.filter((f) => f.invention.room === r.id).length} />
+            ))}
+          {/* floating specks of light in the room colour: none if the visitor prefers reduced motion */}
+          {!reducedMotion &&
+            data.rooms.map((r) => {
+              const c = ROOM_CELLS[r.id];
+              if (!c) return null;
+              return (
+                <Sparkles
+                  key={r.id}
+                  count={r.id === "hall" ? 60 : 30}
+                  scale={[c.w - 2, 3, c.d - 2]}
+                  position={[c.x, 1.9, c.z]}
+                  size={2.5}
+                  speed={0.25}
+                  opacity={0.5}
+                  color={r.color}
+                />
+              );
+            })}
           {stations.map((s) => (
             <Station
               key={s.station.id}
