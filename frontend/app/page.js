@@ -27,6 +27,9 @@ export default function Home() {
           <Link href="/classique" className="btn btn-secondary">
             Vue classique
           </Link>
+          <Link href="/roue" className="btn btn-secondary">
+            Roue du Futur — Casino CGI
+          </Link>
           <GuideButton />
         </div>
         <p className={styles.note}>

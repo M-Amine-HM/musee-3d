@@ -10,7 +10,6 @@ import Player from "./Player";
 import RoomDecor from "./RoomDecor";
 import {
   ROOM_DESIGNS,
-  SPAWN,
   STATION_PLACEMENTS,
   centerpieceInteractPoint,
   framePlacements,
@@ -54,7 +53,7 @@ function useExhibits(data) {
   }, [data]);
 }
 
-export default function MuseumScene({ data, paused, reducedMotion, nearId, onNear, onRoom, onInteract }) {
+export default function MuseumScene({ data, spawn, paused, reducedMotion, nearId, onNear, onRoom, onInteract }) {
   const { frames, stations, designs, interactables } = useExhibits(data);
   // dev only: lets the browser tests walk to any frame / station by its id
   useEffect(() => {
@@ -65,7 +64,7 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, onNea
   return (
     <Canvas
       dpr={[1, 2]}
-      camera={{ fov: 60, near: 0.1, far: 120, position: [SPAWN.x - 5, 3, SPAWN.z] }}
+      camera={{ fov: 60, near: 0.1, far: 120, position: [spawn.x - 5, 3, spawn.z] }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       aria-label="Vue 3D du musée. Utilisez la vue classique pour une version sans 3D."
     >
@@ -109,7 +108,7 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, onNea
             />
           ))}
           <Player
-            spawn={SPAWN}
+            spawn={spawn}
             paused={paused}
             reducedMotion={reducedMotion}
             interactables={interactables}

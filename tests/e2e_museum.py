@@ -160,7 +160,7 @@ with sync_playwright() as p:
         page.keyboard.press(key)
         page.wait_for_timeout(300)
         txt = page.locator("dialog[open]").inner_text() if dialog_open(page) else ""
-        expected_content = "Tourner" if sid == "roue-du-futur" else "Bientôt disponible"
+        expected_content = "Demander conseil au croupier IA" if sid == "roue-du-futur" else "Bientôt disponible"
         check(f"[{sid}] {key} opens popup", name in txt and expected_content in txt, txt[:60].replace("\n", " | "))
         if sid == "roue-du-futur":
             page.screenshot(path=f"{OUT}/popup-station.png")
@@ -213,6 +213,48 @@ with sync_playwright() as p:
     n_buttons = page.locator("main button").count()
     check("classique: 15 inventions + 4 stations as buttons", n_buttons == 19, str(n_buttons))
     page.screenshot(path=f"{OUT}/03-classique-popup.png")
+
+    # ---------- CGI roulette, keyboard only ----------
+    roulette = browser.new_page(viewport={"width": 980, "height": 900})
+    roulette.route("**/api/casino/ai", lambda route: route.fulfill(
+        status=200,
+        content_type="application/json",
+        body='{"category":"tech","categoryName":"Technologie","reason":"Les archives non découvertes contiennent encore des innovations numériques."}'
+        if route.request.post_data_json.get("action") == "predict"
+        else '{"text":"Cette invention transforme les usages de son époque."}',
+    ))
+    roulette.goto(BASE + "/roue", wait_until="load")
+    roulette.wait_for_timeout(300)
+    check("roue: starts with 100 virtual tokens", roulette.get_by_text("100", exact=True).count() >= 1)
+    # Reach each control using Tab only; Enter activates it.
+    for _ in range(35):
+        focused = roulette.evaluate("document.activeElement?.innerText || ''")
+        if "Demander conseil au croupier IA" in focused:
+            break
+        roulette.keyboard.press("Tab")
+    check("roue: AI advice button reachable by Tab", "Demander conseil" in roulette.evaluate("document.activeElement?.innerText || ''"))
+    roulette.keyboard.press("Enter")
+    roulette.get_by_text("Le Bluff du croupier IA").wait_for(timeout=5000)
+    for _ in range(12):
+        focused = roulette.evaluate("document.activeElement?.innerText || ''")
+        if "Faire confiance à l'IA" in focused:
+            break
+        roulette.keyboard.press("Tab")
+    check("roue: trust choice reachable by Tab", "Faire confiance" in roulette.evaluate("document.activeElement?.innerText || ''"))
+    roulette.keyboard.press("Enter")
+    for _ in range(12):
+        focused = roulette.evaluate("document.activeElement?.innerText || ''")
+        if "Tourner la roue" in focused:
+            break
+        roulette.keyboard.press("Tab")
+    check("roue: spin button reachable by Tab", "Tourner la roue" in roulette.evaluate("document.activeElement?.innerText || ''"))
+    roulette.keyboard.press("Enter")
+    check("roue: focused spin remains focused while spinning", "La roue tourne" in roulette.evaluate("document.activeElement?.innerText || ''"))
+    result_card = roulette.get_by_role("region", name="Carte de l'invention tirée")
+    result_card.wait_for(timeout=5000)
+    check("roue: result announced and invention card shown", "Résultat :" in roulette.locator("[aria-live='polite']").inner_text() and result_card.count() == 1)
+    check("roue: focus stays on replay after result", "Rejouer" in roulette.evaluate("document.activeElement?.innerText || ''"))
+    roulette.close()
 
     # ---------- home ----------
     page.goto(BASE + "/", wait_until="load")

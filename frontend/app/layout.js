@@ -1,4 +1,5 @@
 import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { ProgressProvider } from "../lib/progress";
 import "./globals.css";
 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-dm-sans", display: "swap" });
@@ -20,7 +21,7 @@ export const viewport = { themeColor: "#0b1020" };
 export default function RootLayout({ children }) {
   return (
     <html lang="fr" className={`${dmSans.variable} ${spaceGrotesk.variable}`}>
-      <body>{children}</body>
+      <body><ProgressProvider>{children}</ProgressProvider></body>
     </html>
   );
 }

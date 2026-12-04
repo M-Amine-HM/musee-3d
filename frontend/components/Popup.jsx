@@ -1,12 +1,13 @@
 "use client";
 // One popup for the whole site: an invention or a station.
 // Pages call usePopup() and get openStation(id) / openInvention(id) / close().
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Modal from "./Modal";
 import StationContent, { stationTitle } from "./StationContent";
 import { byId } from "../lib/api";
 import InventionImage from "./InventionImage";
 import styles from "./Content.module.css";
+import { DISCOVERY_REWARD, useProgress } from "../lib/progress";
 
 export function usePopup() {
   const [popup, setPopup] = useState(null); // { type: "invention" | "station", id } | null
@@ -29,6 +30,16 @@ export function RoomTag({ room }) {
 }
 
 export function InventionContent({ invention, room }) {
+  const { discover } = useProgress();
+  const [newlyDiscovered, setNewlyDiscovered] = useState(false);
+  const trackedId = useRef(null);
+  useEffect(() => {
+    if (invention?.id && trackedId.current !== invention.id) {
+      trackedId.current = invention.id;
+      setNewlyDiscovered(discover(invention.id));
+    }
+  }, [discover, invention?.id]);
+
   return (
     <div className={styles.content}>
       <p className={styles.meta}>
@@ -37,6 +48,7 @@ export function InventionContent({ invention, room }) {
         {invention.future && <span className={`tag ${styles.future}`}>Souvenir du futur</span>}
       </p>
       <p>{invention.story}</p>
+      {newlyDiscovered && <p role="status"><strong>Nouvelle découverte : +{DISCOVERY_REWARD} Jetons du Futur.</strong></p>}
       {invention.impact && (
         <p>
           <strong>Impact : </strong>
