@@ -1,0 +1,16 @@
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-7) var(--space-5);
+}
+.page h1 {
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+.page h2 {
+  font-size: 1.375rem;
+  margin-top: var(--space-6);
+}
+.page p,
+.page li {
+  color: var(--text-muted);
+}

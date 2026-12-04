@@ -6,7 +6,8 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start -p 3001",
-    "sync-data": "node -e \"require('fs').copyFileSync('../backend/data/museum.json','lib/museum-data.json')\""
+    "sync-data": "node -e \"require('fs').copyFileSync('../backend/data/museum.json','lib/museum-data.json')\"",
+    "images": "node scripts/convert-images.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -19,5 +20,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }

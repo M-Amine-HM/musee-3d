@@ -1,7 +1,7 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 36 / Total 39**
-Next step: deploy (backend on Render/Railway, then frontend on Vercel), then plug in the real partner challenges.
+**Done 39 / Total 45**
+Next step: drop the next invention images in `frontend/public/images/inventions/` + `npm run images`, and give each room 5 frame slots; then deploy.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
 
@@ -35,6 +35,13 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] Escape closes popup, control comes back
 - [x] `onInteract({ type, id })` callback + `openStation(id)` / `StationContent`
 - [x] Home page (story + 3 buttons)
+- [~] Content › invention images: 1/30 (2012-crispr.webp)
+- [x] `npm run images` (sharp): PNG/JPG → WebP 800×800, resizes big WebP, names `year-short-name` (tested)
+- [x] Images in popup (next/image + alt), 3D frame texture (useTexture), classic view thumbnails (tested)
+- [x] Fallback placeholder (dark, teal border, year) when `image` is null or fails to load (tested with the image blocked)
+- [x] Credits page `/credits` + footer links: "Illustrations générées par IA (Gemini)"
+- [!] 2D (KAPLAY) frame thumbnail: the 2D project is not in this repo, path needed
+- [ ] 5 frames per room for 30 inventions (layout has 3 slots per back wall)
 
 ## 4. Accessibility
 - [x] `/classique`: rooms, inventions, 4 stations as buttons (16 buttons, skip link)

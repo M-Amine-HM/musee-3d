@@ -1,0 +1,139 @@
+"""Checks the invention images: 3D frame texture, popup, classic list, fallback, credits.
+Run both apps (npm run dev), then:  python tests/e2e_images.py screenshots
+The second pass blocks the CRISPR image to check that the placeholder is shown everywhere."""
+import math
+import os
+import sys
+import time
+sys.stdout.reconfigure(encoding="utf-8")
+from playwright.sync_api import sync_playwright
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "screenshots"
+os.makedirs(OUT, exist_ok=True)
+BASE = "http://localhost:3001"
+ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+class Walker:
+    def __init__(self, page):
+        self.page = page
+        self.held = set()
+
+    def hold(self, keys):
+        for k in self.held - keys:
+            self.page.keyboard.up(k)
+        for k in keys - self.held:
+            self.page.keyboard.down(k)
+        self.held = set(keys)
+
+    def state(self):
+        return self.page.evaluate("window.__musee")
+
+    def go(self, tx, tz, tol=0.7, timeout=30):
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            s = self.state()
+            dx, dz = tx - s["x"], tz - s["z"]
+            if math.hypot(dx, dz) < tol:
+                self.hold(set())
+                self.page.wait_for_timeout(250)
+                return True
+            err = math.atan2(math.sin(math.atan2(dx, dz) - s["camYaw"]), math.cos(math.atan2(dx, dz) - s["camYaw"]))
+            turn = "ArrowLeft" if err > 0 else "ArrowRight"
+            if abs(err) < 0.3:
+                keys = {"ArrowUp"}
+            elif abs(err) < 1.4:
+                keys = {"ArrowUp", turn}
+            else:
+                keys = {turn}
+            self.hold(keys)
+            self.page.wait_for_timeout(50)
+        self.hold(set())
+        return False
+
+
+results = []
+
+
+def check(name, ok, info=""):
+    results.append(bool(ok))
+    print(("PASS " if ok else "FAIL ") + name + (f"  ({info})" if info else ""), flush=True)
+
+
+IMGS = """[...document.querySelectorAll('%s img')].map(i => ({alt: i.alt, ok: i.complete && i.naturalWidth > 0, src: i.currentSrc.slice(0, 80)}))"""
+
+with sync_playwright() as p:
+    b = p.chromium.launch(args=ARGS)
+
+    for blocked in (False, True):
+        tag = "BLOCKED " if blocked else ""
+        ctx = b.new_context(viewport={"width": 1280, "height": 760})
+        page = ctx.new_page()
+        errors, warns = [], []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: (m.type == "error" and errors.append(m.text[:160])) or ("introuvable" in m.text and warns.append(m.text[:120])))
+        if blocked:  # simulate a missing/broken image file everywhere
+            page.route(lambda url: "crispr" in url, lambda route: route.fulfill(status=404, body="nope"))
+
+        # ---- classic view ----
+        page.goto(BASE + "/classique", wait_until="networkidle")
+        page.wait_for_timeout(800)
+        imgs = page.evaluate(IMGS % "main")
+        placeholders = page.locator("main button [aria-hidden=true]").filter(has_text="20").count()
+        if not blocked:
+            check("classique: CRISPR thumbnail loaded", len(imgs) == 1 and imgs[0]["ok"], str(imgs))
+            check("classique: thumbnail alt is empty inside the button (decorative)", imgs and imgs[0]["alt"] == "")
+            check("classique: 11 year placeholders for inventions without image", placeholders == 11, str(placeholders))
+            page.screenshot(path=f"{OUT}/classique-images.png", clip={"x": 0, "y": 560, "width": 1280, "height": 420})
+        else:
+            check(f"{tag}classique: no broken <img> left", all(i["ok"] for i in imgs), str(imgs))
+            check(f"{tag}classique: CRISPR falls back to placeholder (12 placeholders)", placeholders == 12, str(placeholders))
+        page.get_by_role("button", name="Les ciseaux génétiques CRISPR").click()
+        page.wait_for_timeout(800)
+        pimg = page.evaluate(IMGS % "dialog[open]")
+        if not blocked:
+            check("popup: big CRISPR image with alt text", len(pimg) == 1 and pimg[0]["ok"] and pimg[0]["alt"].startswith("Double hélice"), str(pimg))
+            page.screenshot(path=f"{OUT}/popup-image.png")
+        else:
+            ph = page.locator("dialog[open] [role=img]")
+            check(f"{tag}popup: placeholder with year, labelled by alt", not pimg and ph.count() == 1 and "2012" in ph.inner_text() and "Double hélice" in (ph.get_attribute("aria-label") or ""), str(pimg))
+            page.screenshot(path=f"{OUT}/popup-fallback.png")
+        page.keyboard.press("Escape")
+        # a popup for an invention with image: null
+        page.get_by_role("button", name="Le pansement-médecin").click()
+        page.wait_for_timeout(300)
+        ph = page.locator("dialog[open] [role=img]")
+        check(f"{tag}popup without image: placeholder (2038)", ph.count() == 1 and "2038" in ph.inner_text())
+        page.keyboard.press("Escape")
+
+        # ---- 3D frame ----
+        page.goto(BASE + "/musee", wait_until="load", timeout=120000)
+        page.get_by_role("button", name="Cliquez pour entrer").click()
+        page.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
+        w = Walker(page)
+        w.go(-14, 0)
+        w.go(-14, -12)
+        w.go(-16.4, -16.5, tol=0.5)  # stand back a little, facing the CRISPR frame
+        page.wait_for_timeout(1500)
+        page.screenshot(path=f"{OUT}/frame3d{'-fallback' if blocked else ''}.png")
+        w.go(-17.2, -18.8, tol=0.5)
+        page.keyboard.press("e")
+        page.wait_for_timeout(800)
+        pimg = page.evaluate(IMGS % "dialog[open]")
+        if not blocked:
+            check("3D: E on CRISPR frame → popup with the image", len(pimg) == 1 and pimg[0]["ok"], str(pimg))
+        else:
+            check(f"{tag}3D: frame falls back to placeholder (warning logged, scene alive)", len(warns) >= 1 and page.evaluate("!!window.__musee"), "; ".join(warns[:1]))
+        page.keyboard.press("Escape")
+        # in the blocked pass, the 404 and the texture error caught by the frame are expected
+        real_errors = [e for e in errors if "404" not in e and "Failed to load resource" not in e and not (blocked and "Could not load" in e)]
+        check(f"{tag}no page errors (besides the simulated 404)", not real_errors, "; ".join(real_errors[:3]))
+        ctx.close()
+
+    # ---- credits ----
+    page = b.new_page()
+    page.goto(BASE + "/", wait_until="load")
+    page.get_by_role("link", name="Crédits").click()
+    page.wait_for_url("**/credits")
+    check("credits page: 'Illustrations générées par IA (Gemini)'", page.get_by_text("Illustrations générées par IA (Gemini)").count() == 1)
+    b.close()
+
+print(f"\n{sum(results)}/{len(results)} passed")

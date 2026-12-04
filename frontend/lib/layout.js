@@ -85,7 +85,7 @@ export function roomNamePlacement(roomId) {
     // the hall's name sits on the east wall, facing the entrance
     return { position: [INNER - 0.05, 3.1, 0], rotationY: -Math.PI / 2 };
   }
-  return { position: [c.x, 3.45, c.side * (INNER - 0.05)], rotationY: c.side < 0 ? 0 : Math.PI };
+  return { position: [c.x, 3.6, c.side * (INNER - 0.05)], rotationY: c.side < 0 ? 0 : Math.PI };
 }
 
 /**
@@ -98,7 +98,7 @@ export function framePlacements(roomId, count) {
   const z = c.side * (INNER - 0.06);
   // south walls are seen from the other side: flip the order so years read left → right
   return spread.slice(0, count).map((d) => c.side * -d).map((dx) => ({
-    position: [c.x + dx, 1.9, z],
+    position: [c.x + dx, 1.75, z],
     rotationY: c.side < 0 ? 0 : Math.PI,
     interact: { x: c.x + dx, z: z - c.side * 1.6 },
   }));

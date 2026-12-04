@@ -21,6 +21,9 @@
   }
 }
 
+.media {
+  display: block;
+}
 .inner {
   padding: var(--space-5);
 }

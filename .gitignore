@@ -8,3 +8,6 @@ out/
 .vercel/
 test-results/
 screenshots/
+
+# originals moved aside by npm run images
+frontend/images-src/

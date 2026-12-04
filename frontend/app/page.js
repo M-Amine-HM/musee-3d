@@ -34,6 +34,9 @@ export default function Home() {
           clavier et avec un lecteur d&apos;écran.
         </p>
       </section>
+      <footer className={styles.footer}>
+        <Link href="/credits">Crédits</Link> · Illustrations générées par IA (Gemini)
+      </footer>
     </main>
   );
 }

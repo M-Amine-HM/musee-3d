@@ -1,0 +1,40 @@
+.box {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  background: var(--bg);
+}
+.large {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-height: 42vh;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.thumb {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-sm);
+}
+.img {
+  object-fit: cover;
+}
+
+/* placeholder: dark, teal border, the year in the middle */
+.placeholder {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--accent);
+}
+.large.placeholder {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.year {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1.5rem;
+}
+.large .year {
+  font-size: clamp(2.5rem, 8vw, 4rem);
+}

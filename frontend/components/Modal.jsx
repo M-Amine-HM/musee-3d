@@ -5,7 +5,7 @@
 import { useEffect, useId, useRef } from "react";
 import styles from "./Modal.module.css";
 
-export default function Modal({ open, title, onClose, children }) {
+export default function Modal({ open, title, onClose, media, children }) {
   const ref = useRef(null);
   const openerRef = useRef(null);
   const titleId = useId();
@@ -44,6 +44,7 @@ export default function Modal({ open, title, onClose, children }) {
         if (e.target === ref.current) onClose(); // click on the backdrop
       }}
     >
+      {open && media && <div className={styles.media}>{media}</div>}
       {open && (
         <div className={styles.inner}>
           <div className={styles.header}>

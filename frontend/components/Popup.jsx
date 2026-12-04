@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import Modal from "./Modal";
 import StationContent, { stationTitle } from "./StationContent";
 import { byId } from "../lib/api";
+import InventionImage from "./InventionImage";
 import styles from "./Content.module.css";
 
 export function usePopup() {
@@ -35,6 +36,12 @@ export function InventionContent({ invention, room }) {
         {invention.future && <span className={`tag ${styles.future}`}>Souvenir du futur</span>}
       </p>
       <p>{invention.story}</p>
+      {invention.impact && (
+        <p>
+          <strong>Impact : </strong>
+          {invention.impact}
+        </p>
+      )}
     </div>
   );
 }
@@ -42,9 +49,11 @@ export function InventionContent({ invention, room }) {
 export default function MuseumPopup({ popup, data, onClose }) {
   let title = "";
   let body = null;
+  let media = null;
   if (popup?.type === "invention") {
     const inv = byId(data.inventions, popup.id);
     title = inv?.name ?? "Invention";
+    media = inv ? <InventionImage key={inv.id} invention={inv} size="large" /> : null;
     body = inv ? <InventionContent invention={inv} room={byId(data.rooms, inv.room)} /> : <p>Invention introuvable.</p>;
   } else if (popup?.type === "station") {
     const st = byId(data.stations, popup.id);
@@ -52,7 +61,7 @@ export default function MuseumPopup({ popup, data, onClose }) {
     body = <StationContent station={st} />;
   }
   return (
-    <Modal open={!!popup} title={title} onClose={onClose}>
+    <Modal open={!!popup} title={title} onClose={onClose} media={media}>
       {body}
     </Modal>
   );

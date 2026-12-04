@@ -92,6 +92,19 @@ the popup and passes `paused` back to the scene, which stops the character.
 3. Each room shows up to **3** frames on its back wall (`framePlacements` in `lib/layout.js`).
    To show more, add slots there, e.g. on the side walls.
 
+**Image of an invention:**
+1. Drop the file in `frontend/public/images/inventions/`, named `year-short-name` (for example
+   `2015-fusee-reutilisable.png`). PNG, JPG or WebP all work.
+2. Run `cd frontend && npm run images`. It converts PNG/JPG to WebP, resizes anything over
+   800×800, fixes the name (lowercase, dashes, no accents) and moves originals to
+   `frontend/images-src/` (not served, not committed).
+3. In `backend/data/museum.json`, set `"image": "/images/inventions/2015-fusee-reutilisable.webp"`
+   and check the `"alt"` text describes the picture. Then run `npm run sync-data`.
+
+The image then shows in the 3D frame (texture), the popup (large, with its `alt`) and `/classique`
+(thumbnail). If `image` is `null` or the file is missing, a placeholder (dark, teal border, the
+year) is shown instead, never a broken image. Illustrations are credited on `/credits`.
+
 **Room:**
 1. Add it to `rooms` in `museum.json` (`id`, `name`, `color`, `floor`, `description`), using colours from DESIGN.md.
 2. In `frontend/lib/layout.js`, give it a cell in `ROOM_CELLS`, then add its walls to
@@ -187,4 +200,6 @@ Even if the API is down, the site still works from its local copy and shows "Mod
   movement paused during the popup, Échap to close, control coming back, the walls blocking the
   character, the "Guide IA" button with focus restored, the classic view with keyboard only
   (skip link, Tab, Entrée, Échap, focus back), the home page, `prefers-reduced-motion`, and offline mode.
+- `tests/e2e_images.py` (14 checks): the CRISPR image in the 3D frame, popup and list, plus
+  the placeholder everywhere when the image is blocked.
 - `next build` passes. The dev-only `window.__musee` test handle is not in the production bundle.

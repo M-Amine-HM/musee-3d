@@ -3,6 +3,7 @@
 import Link from "next/link";
 import MuseumPopup, { RoomTag, usePopup } from "../../components/Popup";
 import { useMuseum } from "../../lib/api";
+import InventionImage from "../../components/InventionImage";
 import styles from "./classique.module.css";
 
 export default function ClassiquePage() {
@@ -70,12 +71,16 @@ export default function ClassiquePage() {
               <ul className={styles.grid}>
                 {list.map((inv) => (
                   <li key={inv.id}>
-                    <button type="button" className={styles.card} onClick={() => openInvention(inv.id)}>
-                      <span className={styles.cardYear}>{inv.year}</span>
-                      <span className={styles.cardTitle}>{inv.name}</span>
-                      <span className={styles.cardMeta}>
-                        <RoomTag room={room} />
-                        {inv.future ? " · Souvenir du futur" : " · Réalisation réelle"}
+                    <button type="button" className={`${styles.card} ${styles.cardRow}`} onClick={() => openInvention(inv.id)}>
+                      {/* decorative here: the button already names the invention; the popup gives the alt text */}
+                      <InventionImage invention={inv} size="thumb" decorative />
+                      <span className={styles.cardText}>
+                        <span className={styles.cardYear}>{inv.year}</span>
+                        <span className={styles.cardTitle}>{inv.name}</span>
+                        <span className={styles.cardMeta}>
+                          <RoomTag room={room} />
+                          {inv.future ? " · Souvenir du futur" : " · Réalisation réelle"}
+                        </span>
                       </span>
                     </button>
                   </li>
@@ -85,6 +90,10 @@ export default function ClassiquePage() {
           );
         })}
       </main>
+
+      <footer className={styles.footer}>
+        <Link href="/credits">Crédits</Link> · Illustrations générées par IA (Gemini)
+      </footer>
 
       <MuseumPopup popup={popup} data={data} onClose={close} />
     </>

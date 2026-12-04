@@ -57,7 +57,9 @@
       "name": "Les ciseaux génétiques CRISPR",
       "year": 2012,
       "future": false,
-      "story": "Emmanuelle Charpentier et Jennifer Doudna décrivent un outil capable de couper l'ADN à un endroit précis. Il ouvre la voie à des traitements contre des maladies génétiques et leur vaut le prix Nobel de chimie en 2020."
+      "story": "Emmanuelle Charpentier et Jennifer Doudna décrivent un outil capable de couper l'ADN à un endroit précis. Il ouvre la voie à des traitements contre des maladies génétiques et leur vaut le prix Nobel de chimie en 2020.",
+      "image": "/images/inventions/2012-crispr.webp",
+      "alt": "Double hélice d'ADN lumineuse coupée par de petits ciseaux"
     },
     {
       "id": "pansement-medecin",
@@ -65,7 +67,9 @@
       "name": "Le pansement-médecin",
       "year": 2038,
       "future": true,
-      "story": "Souvenir du futur : un simple pansement analyse la plaie, détecte une infection et libère le bon soin au bon moment. Dans les pays sans hôpital proche, il sauve des milliers de vies."
+      "story": "Souvenir du futur : un simple pansement analyse la plaie, détecte une infection et libère le bon soin au bon moment. Dans les pays sans hôpital proche, il sauve des milliers de vies.",
+      "image": null,
+      "alt": "Pansement lumineux posé sur un bras, avec des capteurs qui brillent"
     },
     {
       "id": "fusee-reutilisable",
@@ -73,7 +77,9 @@
       "name": "La fusée réutilisable",
       "year": 2015,
       "future": false,
-      "story": "Pour la première fois, le premier étage d'une fusée orbitale revient se poser debout après un lancement. Réutiliser les fusées fait baisser le prix de l'accès à l'espace."
+      "story": "Pour la première fois, le premier étage d'une fusée orbitale revient se poser debout après un lancement. Réutiliser les fusées fait baisser le prix de l'accès à l'espace.",
+      "image": null,
+      "alt": "Premier étage de fusée qui se pose debout sur une plateforme"
     },
     {
       "id": "base-lunaire",
@@ -81,7 +87,9 @@
       "name": "La première base lunaire habitée",
       "year": 2041,
       "future": true,
-      "story": "Souvenir du futur : une équipe internationale vit six mois au pôle Sud de la Lune, en tirant son eau de la glace des cratères. Nos souvenirs de ses murs blancs s'effacent déjà…"
+      "story": "Souvenir du futur : une équipe internationale vit six mois au pôle Sud de la Lune, en tirant son eau de la glace des cratères. Nos souvenirs de ses murs blancs s'effacent déjà…",
+      "image": null,
+      "alt": "Modules blancs d'une base habitée sur le sol gris de la Lune"
     },
     {
       "id": "accord-paris",
@@ -89,7 +97,9 @@
       "name": "L'Accord de Paris sur le climat",
       "year": 2015,
       "future": false,
-      "story": "Lors de la COP21, presque tous les pays du monde s'engagent à limiter le réchauffement climatique bien en dessous de 2 °C. Un premier accord climatique vraiment universel."
+      "story": "Lors de la COP21, presque tous les pays du monde s'engagent à limiter le réchauffement climatique bien en dessous de 2 °C. Un premier accord climatique vraiment universel.",
+      "image": null,
+      "alt": "Globe terrestre entouré des drapeaux des pays signataires"
     },
     {
       "id": "filets-ocean",
@@ -97,7 +107,9 @@
       "name": "Les filets autonomes anti-plastique",
       "year": 2034,
       "future": true,
-      "story": "Souvenir du futur : des flottilles de filets solaires suivent les courants marins et récupèrent les plastiques, qui sont recyclés à bord. La grande zone de déchets du Pacifique disparaît peu à peu."
+      "story": "Souvenir du futur : des flottilles de filets solaires suivent les courants marins et récupèrent les plastiques, qui sont recyclés à bord. La grande zone de déchets du Pacifique disparaît peu à peu.",
+      "image": null,
+      "alt": "Filets flottants solaires qui récupèrent des déchets plastiques en mer"
     },
     {
       "id": "ia-conversationnelle",
@@ -105,7 +117,9 @@
       "name": "L'IA conversationnelle pour tous",
       "year": 2022,
       "future": false,
-      "story": "Des assistants capables de dialoguer en langage naturel deviennent accessibles à tout le monde. En quelques mois, des centaines de millions de personnes les utilisent pour apprendre, écrire et coder."
+      "story": "Des assistants capables de dialoguer en langage naturel deviennent accessibles à tout le monde. En quelques mois, des centaines de millions de personnes les utilisent pour apprendre, écrire et coder.",
+      "image": null,
+      "alt": "Bulle de dialogue lumineuse entre une personne et une IA"
     },
     {
       "id": "traducteur-universel",
@@ -113,7 +127,9 @@
       "name": "Le traducteur universel",
       "year": 2036,
       "future": true,
-      "story": "Souvenir du futur : de petits écouteurs traduisent n'importe quelle langue, y compris la langue des signes, en temps réel et avec l'intonation de la personne. Les frontières de la langue tombent."
+      "story": "Souvenir du futur : de petits écouteurs traduisent n'importe quelle langue, y compris la langue des signes, en temps réel et avec l'intonation de la personne. Les frontières de la langue tombent.",
+      "image": null,
+      "alt": "Petit écouteur lumineux entouré de lettres de plusieurs alphabets"
     },
     {
       "id": "fusion-gain",
@@ -121,7 +137,9 @@
       "name": "La fusion nucléaire produit plus qu'elle ne consomme",
       "year": 2022,
       "future": false,
-      "story": "Au laboratoire national Lawrence Livermore, une expérience de fusion libère pour la première fois plus d'énergie que celle apportée par les lasers. Une étape historique vers une énergie propre."
+      "story": "Au laboratoire national Lawrence Livermore, une expérience de fusion libère pour la première fois plus d'énergie que celle apportée par les lasers. Une étape historique vers une énergie propre.",
+      "image": null,
+      "alt": "Chambre de fusion sphérique traversée de faisceaux laser"
     },
     {
       "id": "route-solaire",
@@ -129,7 +147,9 @@
       "name": "La route qui recharge les voitures",
       "year": 2033,
       "future": true,
-      "story": "Souvenir du futur : des routes équipées de bobines rechargent les véhicules électriques pendant qu'ils roulent. Les grosses batteries deviennent inutiles et les voitures plus légères."
+      "story": "Souvenir du futur : des routes équipées de bobines rechargent les véhicules électriques pendant qu'ils roulent. Les grosses batteries deviennent inutiles et les voitures plus légères.",
+      "image": null,
+      "alt": "Voiture électrique sur une route lumineuse qui la recharge"
     },
     {
       "id": "velo-libre-service",
@@ -137,7 +157,9 @@
       "name": "Le vélo en libre-service à grande échelle",
       "year": 2007,
       "future": false,
-      "story": "Paris lance des milliers de vélos en libre-service accessibles jour et nuit. Le modèle se répand dans des centaines de villes et change la façon de se déplacer en ville."
+      "story": "Paris lance des milliers de vélos en libre-service accessibles jour et nuit. Le modèle se répand dans des centaines de villes et change la façon de se déplacer en ville.",
+      "image": null,
+      "alt": "Rangée de vélos en libre-service à une borne en ville"
     },
     {
       "id": "maison-eau",
@@ -145,7 +167,9 @@
       "name": "La maison qui recycle toute son eau",
       "year": 2044,
       "future": true,
-      "story": "Souvenir du futur : chaque logement filtre et réutilise 100 % de son eau. Une douche, une plante, une machine à laver : la même eau tourne en boucle, propre et sans gaspillage."
+      "story": "Souvenir du futur : chaque logement filtre et réutilise 100 % de son eau. Une douche, une plante, une machine à laver : la même eau tourne en boucle, propre et sans gaspillage.",
+      "image": null,
+      "alt": "Maison transparente où l'eau circule en boucle entre douche et jardin"
     }
   ],
   "stations": [
