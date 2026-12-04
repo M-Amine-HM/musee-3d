@@ -1,10 +1,13 @@
 .page {
   position: relative;
   min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: var(--space-7) var(--space-5);
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-5) var(--space-5);
+  overflow-x: hidden;
 }
 .glow {
   position: absolute;
@@ -13,9 +16,16 @@
   background: radial-gradient(ellipse at center, rgb(34 211 238 / 0.16), transparent 65%);
   pointer-events: none;
 }
+.container {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
 .hero {
   position: relative;
-  max-width: 720px;
 }
 .kicker {
   margin: 0 0 var(--space-3);
@@ -51,11 +61,44 @@
   color: var(--text-muted);
   margin: 0;
 }
+
+.guideSection {
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: rgb(20 27 46 / 0.9);
+}
+.guideHeader {
+  margin-bottom: var(--space-3);
+}
+.guideTitle {
+  font-size: 1.625rem;
+  margin-bottom: var(--space-3);
+}
+.guideDesc {
+  color: var(--text-muted);
+  margin: 0 0 var(--space-4);
+}
+.pillars {
+  margin: 0 0 var(--space-5);
+  padding-left: var(--space-5);
+  color: var(--text-muted);
+  display: grid;
+  gap: var(--space-2);
+}
+.pillars strong {
+  color: var(--text);
+}
+.guideActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .footer {
-  position: absolute;
-  bottom: var(--space-4);
-  left: 0;
-  right: 0;
+  position: relative;
+  margin-top: auto;
+  padding-top: var(--space-4);
   text-align: center;
   font-size: 0.875rem;
   color: var(--text-muted);

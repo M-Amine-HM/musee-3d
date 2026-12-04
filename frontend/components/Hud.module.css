@@ -96,6 +96,38 @@
   z-index: 2;
 }
 
+.guideBar {
+  position: absolute;
+  top: 78px;
+  left: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: rgb(20 27 46 / 0.92);
+  backdrop-filter: blur(8px);
+  font-size: 0.9rem;
+  z-index: 2;
+}
+
+.guideClear {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.guideClear:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 @media (max-width: 640px) {
   .top {
     padding: var(--space-2) var(--space-3);

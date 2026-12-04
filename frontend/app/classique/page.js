@@ -1,6 +1,7 @@
 "use client";
 // /classique — accessible list view: every room, invention and station, no 3D.
 import Link from "next/link";
+import { useCallback } from "react";
 import MuseumPopup, { RoomTag, usePopup } from "../../components/Popup";
 import { useMuseum } from "../../lib/api";
 import InventionImage from "../../components/InventionImage";
@@ -11,6 +12,22 @@ export default function ClassiquePage() {
   const { popup, openInvention, openStation, close } = usePopup();
   const rooms = data.rooms.filter((r) => r.id !== "hall");
   const hall = data.rooms.find((r) => r.id === "hall");
+
+  const handleLocateExhibit = useCallback(
+    (target) => {
+      close();
+      if (!target?.id) return;
+      requestAnimationFrame(() => {
+        const el = document.getElementById(`inv-${target.id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          const btn = el.querySelector("button");
+          btn?.focus();
+        }
+      });
+    },
+    [close]
+  );
 
   return (
     <>
@@ -70,7 +87,7 @@ export default function ClassiquePage() {
               <p className={styles.roomDesc}>{room.intro ?? room.description}</p>
               <ul className={styles.grid}>
                 {list.map((inv) => (
-                  <li key={inv.id} className={`${styles.card} ${styles.cardRow}`}>
+                  <li key={inv.id} id={`inv-${inv.id}`} className={`${styles.card} ${styles.cardRow}`}>
                     {/* the image keeps its alt text; the button below covers the whole card */}
                     <InventionImage invention={inv} size="thumb" faded={!!inv.future && !inv.restored} />
                     <span className={styles.cardText}>
@@ -92,10 +109,17 @@ export default function ClassiquePage() {
       </main>
 
       <footer className={styles.footer}>
+        <Link href="/comment-ca-marche">Comment marche notre copilote ?</Link> ·{" "}
         <Link href="/credits">Crédits</Link> · Illustrations générées par IA (Gemini)
       </footer>
 
-      <MuseumPopup popup={popup} data={data} onClose={close} />
+      <MuseumPopup
+        popup={popup}
+        data={data}
+        onClose={close}
+        onAskGuide={(exhibitId) => openStation("guide-ia", { exhibitId })}
+        onLocateExhibit={handleLocateExhibit}
+      />
     </>
   );
 }

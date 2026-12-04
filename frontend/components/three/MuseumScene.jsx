@@ -8,6 +8,7 @@ import Frame from "./Frame";
 import Station from "./Station";
 import Player from "./Player";
 import RoomDecor from "./RoomDecor";
+import GuideWaypoint from "./GuideWaypoint";
 import {
   ROOM_DESIGNS,
   SPAWN,
@@ -54,7 +55,17 @@ function useExhibits(data) {
   }, [data]);
 }
 
-export default function MuseumScene({ data, paused, reducedMotion, nearId, onNear, onRoom, onInteract }) {
+export default function MuseumScene({
+  data,
+  paused,
+  reducedMotion,
+  nearId,
+  guideTarget,
+  playerPosRef,
+  onNear,
+  onRoom,
+  onInteract,
+}) {
   const { frames, stations, designs, interactables } = useExhibits(data);
   // dev only: lets the browser tests walk to any frame / station by its id
   useEffect(() => {
@@ -108,11 +119,19 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, onNea
               reducedMotion={reducedMotion}
             />
           ))}
+          {guideTarget && (
+            <GuideWaypoint
+              target={guideTarget}
+              startPos={guideTarget.startPos}
+              reducedMotion={reducedMotion}
+            />
+          )}
           <Player
             spawn={SPAWN}
             paused={paused}
             reducedMotion={reducedMotion}
             interactables={interactables}
+            playerPosRef={playerPosRef}
             onNear={onNear}
             onRoom={onRoom}
             onInteract={onInteract}

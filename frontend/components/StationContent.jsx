@@ -1,15 +1,13 @@
 "use client";
 // Content of the 4 partner-challenge stations.
-// Today every station shows a placeholder. To plug in a real challenge:
-//   1. create components/challenges/RoueDuFutur.jsx (receives { station })
-//   2. add it to CHALLENGES below: "roue-du-futur": RoueDuFutur
-// Nothing else changes: the 3D station, the HUD button and /classique all go through here.
+// Today "guide-ia" is wired to AiGuideAssistant; the 3 other stations show placeholders.
+import AiGuideAssistant from "./AiGuideAssistant";
 import styles from "./Content.module.css";
 
 const CHALLENGES = {
   // "roue-du-futur": RoueDuFutur,
   // "briser-les-cadres": BriserLesCadres,
-  // "guide-ia": GuideIA,
+  "guide-ia": AiGuideAssistant,
   // "visiteurs": Visiteurs,
 };
 
@@ -30,10 +28,26 @@ function Placeholder({ station }) {
 }
 
 /** Renders a station's content (real challenge if plugged in, otherwise the placeholder). */
-export default function StationContent({ station }) {
+export default function StationContent({
+  station,
+  data,
+  activeExhibit,
+  currentPos,
+  onLocateExhibit,
+  onClose,
+}) {
   if (!station) return <p>Station introuvable.</p>;
   const Challenge = CHALLENGES[station.id] || Placeholder;
-  return <Challenge station={station} />;
+  return (
+    <Challenge
+      station={station}
+      data={data}
+      activeExhibit={activeExhibit}
+      currentPos={currentPos}
+      onLocateExhibit={onLocateExhibit}
+      onClose={onClose}
+    />
+  );
 }
 
 /** Title shown in the popup for a station (emoji is decorative). */

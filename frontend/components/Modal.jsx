@@ -5,7 +5,7 @@
 import { useEffect, useId, useRef } from "react";
 import styles from "./Modal.module.css";
 
-export default function Modal({ open, title, onClose, media, children }) {
+export default function Modal({ open, title, onClose, media, size = "default", children }) {
   const ref = useRef(null);
   const openerRef = useRef(null);
   const titleId = useId();
@@ -33,7 +33,7 @@ export default function Modal({ open, title, onClose, media, children }) {
   return (
     <dialog
       ref={ref}
-      className={styles.dialog}
+      className={`${styles.dialog}${size === "wide" ? ` ${styles.wide}` : ""}`}
       aria-labelledby={titleId}
       aria-modal="true"
       onCancel={(e) => {

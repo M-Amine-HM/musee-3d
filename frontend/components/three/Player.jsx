@@ -62,6 +62,7 @@ export default function Player({
   paused = false,
   reducedMotion = false,
   interactables = [], // [{ type, id, label, x, z }]
+  playerPosRef, // optional mutable ref updated with { x, z } for route guidance
   onNear, // (target | null) — called only when it changes
   onRoom, // (roomId) — called only when it changes
   onInteract, // ({ type, id }) — E or Enter near a target
@@ -80,19 +81,19 @@ export default function Player({
 
   // keep the latest props in refs, so the key listeners never need to be re-attached
   const live = useRef({});
-  live.current = { paused, interactables, onNear, onRoom, onInteract, reducedMotion };
+  live.current = { paused, interactables, playerPosRef, onNear, onRoom, onInteract, reducedMotion };
 
   useEffect(() => {
     const down = (e) => {
       const k = e.key.toLowerCase();
-      if (live.current.paused) return;
+      if (live.current.paused || belongsToControl(k, e.target)) return;
       const action = KEYMAP[k];
       if (action) {
         if (k.startsWith("arrow")) e.preventDefault(); // no page scrolling
         keys.current.add(action);
         return;
       }
-      if ((k === "e" || k === "enter") && !e.repeat && !belongsToControl(k, e.target) && near.current) {
+      if ((k === "e" || k === "enter") && !e.repeat && near.current) {
         e.preventDefault();
         keys.current.clear();
         live.current.onInteract?.({ type: near.current.type, id: near.current.id });
@@ -154,6 +155,9 @@ export default function Player({
 
     // 2. third-person camera: behind and above, pulled in front of walls
     const p = rb.translation();
+    if (live.current.playerPosRef) {
+      live.current.playerPosRef.current = { x: p.x, z: p.z };
+    }
     const headY = p.y - FEET + LOOK_HEIGHT;
     const dirX = -Math.sin(camYaw.current);
     const dirZ = -Math.cos(camYaw.current);

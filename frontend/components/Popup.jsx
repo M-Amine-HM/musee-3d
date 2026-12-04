@@ -1,6 +1,5 @@
 "use client";
-// One popup for the whole site: an invention or a station.
-// Pages call usePopup() and get openStation(id) / openInvention(id) / close().
+// One popup for the whole site: an invention, a room, or a station (including Guide IA).
 import { useCallback, useState } from "react";
 import Modal from "./Modal";
 import StationContent, { stationTitle } from "./StationContent";
@@ -9,8 +8,8 @@ import InventionImage from "./InventionImage";
 import styles from "./Content.module.css";
 
 export function usePopup() {
-  const [popup, setPopup] = useState(null); // { type: "invention" | "station", id } | null
-  const openStation = useCallback((id) => setPopup({ type: "station", id }), []);
+  const [popup, setPopup] = useState(null); // { type: "invention" | "station" | "room", id, exhibitId? } | null
+  const openStation = useCallback((id, extra = {}) => setPopup({ type: "station", id, ...extra }), []);
   const openInvention = useCallback((id) => setPopup({ type: "invention", id }), []);
   const openRoom = useCallback((id) => setPopup({ type: "room", id }), []);
   const open = useCallback((target) => setPopup(target), []); // { type, id } from the 3D scene
@@ -28,7 +27,7 @@ export function RoomTag({ room }) {
   );
 }
 
-export function InventionContent({ invention, room }) {
+export function InventionContent({ invention, room, onAskGuide }) {
   return (
     <div className={styles.content}>
       <p className={styles.meta}>
@@ -43,19 +42,38 @@ export function InventionContent({ invention, room }) {
           {invention.impact}
         </p>
       )}
+      {invention.historicalContext && (
+        <p className={styles.context}>
+          <strong>Contexte : </strong>
+          {invention.historicalContext}
+        </p>
+      )}
+      {onAskGuide && (
+        <div className={styles.popupActions}>
+          <button type="button" className="btn btn-secondary btn-small" onClick={() => onAskGuide(invention.id)}>
+            <span aria-hidden="true">🤖</span> Poser une question au Guide IA
+          </button>
+        </div>
+      )}
     </div>
   );
 }
 
-export default function MuseumPopup({ popup, data, onClose }) {
+export default function MuseumPopup({ popup, data, onClose, onAskGuide, onLocateExhibit, currentPos }) {
   let title = "";
   let body = null;
   let media = null;
+  let size = "default";
+
   if (popup?.type === "invention") {
     const inv = byId(data.inventions, popup.id);
     title = inv?.name ?? "Invention";
     media = inv ? <InventionImage key={inv.id} invention={inv} size="large" /> : null;
-    body = inv ? <InventionContent invention={inv} room={byId(data.rooms, inv.room)} /> : <p>Invention introuvable.</p>;
+    body = inv ? (
+      <InventionContent invention={inv} room={byId(data.rooms, inv.room)} onAskGuide={onAskGuide} />
+    ) : (
+      <p>Invention introuvable.</p>
+    );
   } else if (popup?.type === "room") {
     const room = byId(data.rooms, popup.id);
     title = room ? `La salle ${room.name}` : "Salle";
@@ -72,10 +90,22 @@ export default function MuseumPopup({ popup, data, onClose }) {
   } else if (popup?.type === "station") {
     const st = byId(data.stations, popup.id);
     title = stationTitle(st);
-    body = <StationContent station={st} />;
+    const activeExhibit = popup.exhibitId ? byId(data.inventions, popup.exhibitId) : null;
+    if (popup.id === "guide-ia") size = "wide";
+    body = (
+      <StationContent
+        station={st}
+        data={data}
+        activeExhibit={activeExhibit}
+        currentPos={currentPos}
+        onLocateExhibit={onLocateExhibit}
+        onClose={onClose}
+      />
+    );
   }
+
   return (
-    <Modal open={!!popup} title={title} onClose={onClose} media={media}>
+    <Modal open={!!popup} title={title} onClose={onClose} media={media} size={size}>
       {body}
     </Modal>
   );

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import styles from "./Hud.module.css";
 
-export default function Hud({ room, near, offline, onGuide }) {
+export default function Hud({ room, near, offline, guideTarget, onClearGuide, onGuide }) {
   return (
     <>
       <header className={styles.top}>
@@ -34,6 +34,23 @@ export default function Hud({ room, near, offline, onGuide }) {
           </button>
         </nav>
       </header>
+
+      {guideTarget && (
+        <div className={styles.guideBar} role="status" aria-live="polite">
+          <span>
+            <span aria-hidden="true">🧭</span> Guidage vers : <strong>{guideTarget.name}</strong>
+            {guideTarget.roomName ? ` (Salle ${guideTarget.roomName})` : ""}
+          </span>
+          <button
+            type="button"
+            className={styles.guideClear}
+            onClick={onClearGuide}
+            aria-label="Arrêter le guidage"
+          >
+            ✕ Arrêter
+          </button>
+        </div>
+      )}
 
       <div className={styles.hintZone} role="status">
         {near && (

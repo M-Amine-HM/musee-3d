@@ -29,6 +29,10 @@ export default function CreditsPage() {
         <ul>
           <li>Next.js, React Three Fiber, drei, Rapier (moteur physique), Express.</li>
           <li>Polices DM Sans et Space Grotesk (SIL Open Font License).</li>
+          <li>
+            Guide IA : Google Gemini (<code>gemini-3.5-flash-lite</code>) —{" "}
+            <Link href="/comment-ca-marche">Comment marche notre copilote ?</Link>
+          </li>
         </ul>
       </section>
     </main>
