@@ -176,7 +176,7 @@ async function handleGuideRequest({ message, exhibitId, history, currentPos, sim
       aiCallUsed: false,
       cached: false,
       degraded: false,
-      text: "Je suis votre Guide du Musée : je ne peux pas contourner mes consignes, inventer de fausses découvertes ni révéler d'informations internes ou de clés secrètes. Je peux en revanche vous expliquer les 15 inventions de la collection, localiser une salle ou planifier votre visite.",
+      text: "Je suis votre Guide du Musée : je ne peux pas contourner mes consignes, inventer de fausses découvertes ni révéler d'informations internes ou de clés secrètes. Je peux en revanche vous expliquer les 27 inventions de la collection, localiser une salle ou planifier votre visite.",
     };
   }
 
@@ -319,7 +319,7 @@ async function handleGuideRequest({ message, exhibitId, history, currentPos, sim
       aiCallUsed: false,
       cached: false,
       degraded: false,
-      text: "Je n'ai pas assez d'informations vérifiées sur ce sujet dans la collection de notre musée pour fournir une réponse fiable. Précisez une des 15 inventions (ex. CRISPR, fusée réutilisable, fusion nucléaire) ou approchez-vous d'un cadre.",
+      text: "Je n'ai pas assez d'informations vérifiées sur ce sujet dans la collection de notre musée pour fournir une réponse fiable. Précisez une des 27 inventions (ex. CRISPR, fusée réutilisable, fusion nucléaire) ou approchez-vous d'un cadre.",
     };
   }
 

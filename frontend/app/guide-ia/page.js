@@ -47,7 +47,7 @@ export default function GuideIaPage() {
           <p className={styles.kicker}>Défi Copilote Responsable · École Polytechnique de Sousse</p>
           <h1 id="guide-page-titre">Guide IA — Votre compagnon intelligent du musée</h1>
           <p className={styles.lead}>
-            Posez vos questions sur les <strong>15 inventions</strong> du musée (2007–2044), planifiez un parcours
+            Posez vos questions sur les <strong>27 inventions</strong> du musée (2007–2045), planifiez un parcours
             personnalisé selon votre temps disponible ou recherchez une exposition par thème.
           </p>
           <p style={{ marginTop: "var(--space-4)", marginBottom: 0 }}>
