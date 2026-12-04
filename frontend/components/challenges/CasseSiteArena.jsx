@@ -804,9 +804,9 @@ function ArenaWorld({
         <mesh key={x} position={[x, 0, -0.1]}>
           <boxGeometry args={[0.14, 10.35, 0.55]} />
           <meshStandardMaterial
-            color="#1e293b"
+            color="#3a3226"
             emissive={levelConfig.themeColor}
-            emissiveIntensity={0.55}
+            emissiveIntensity={0.3}
             metalness={0.75}
           />
         </mesh>
@@ -814,9 +814,9 @@ function ArenaWorld({
       <mesh position={[0, 5.16, -0.1]}>
         <boxGeometry args={[16.66, 0.14, 0.55]} />
         <meshStandardMaterial
-          color="#1e293b"
+          color="#3a3226"
           emissive={levelConfig.themeColor}
-          emissiveIntensity={0.6}
+          emissiveIntensity={0.3}
           metalness={0.75}
         />
       </mesh>
