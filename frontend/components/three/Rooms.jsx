@@ -15,10 +15,12 @@ import {
   WALL_THICKNESS,
   roomNamePlacement,
 } from "../../lib/layout";
-import { softTint } from "./Realism";
+import { PLASTER, getPlasterTexture, glow, softTint } from "./Realism";
 
 export const FONT = "/fonts/dm-sans-latin-700-normal.woff";
-const WALL_COLOR = "#1b2440";
+const WALL_COLOR = PLASTER; // matte plaster
+const METAL = { color: "#2a2d33", metalness: 0.75, roughness: 0.35 }; // brushed dark metal trims
+const BASEBOARD_H = 0.14;
 const TEXT_COLOR = "#e8edf7";
 
 function Floors({ rooms }) {
@@ -32,9 +34,10 @@ function Floors({ rooms }) {
         const c = ROOM_CELLS[room.id];
         if (!c || ROOM_DESIGNS[room.id]) return null; // themed rooms: floor drawn by RoomDecor
         return (
-          <mesh key={room.id} rotation-x={-Math.PI / 2} position={[c.x, 0, c.z]}>
+          <mesh key={room.id} rotation-x={-Math.PI / 2} position={[c.x, 0.002, c.z]}>
             <planeGeometry args={[c.w, c.d]} />
-            <meshStandardMaterial color={room.floor} roughness={0.85} />
+            {/* faint tint of the room over the shared polished stone floor */}
+            <meshStandardMaterial color={room.floor} transparent opacity={0.16} roughness={0.3} depthWrite={false} />
           </mesh>
         );
       })}
@@ -43,6 +46,7 @@ function Floors({ rooms }) {
 }
 
 function Walls() {
+  const plaster = getPlasterTexture();
   return (
     <RigidBody type="fixed" colliders={false}>
       {WALLS.map((w, i) => (
@@ -50,7 +54,12 @@ function Walls() {
           <CuboidCollider args={[w.sx / 2, WALL_HEIGHT / 2, w.sz / 2]} />
           <mesh>
             <boxGeometry args={[w.sx, WALL_HEIGHT, w.sz]} />
-            <meshStandardMaterial color={WALL_COLOR} roughness={0.9} />
+            <meshStandardMaterial color={WALL_COLOR} map={plaster} roughness={0.92} />
+          </mesh>
+          {/* baseboard: a dark metal strip at the bottom, slightly proud of the wall */}
+          <mesh position={[0, -WALL_HEIGHT / 2 + BASEBOARD_H / 2, 0]}>
+            <boxGeometry args={[w.sx + 0.04, BASEBOARD_H, w.sz + 0.04]} />
+            <meshStandardMaterial {...METAL} />
           </mesh>
         </group>
       ))}
@@ -72,12 +81,23 @@ function Doorways({ roomsById }) {
       <group key={d.roomId}>
         <mesh position={[d.x, DOOR_HEIGHT + lintelH / 2, d.z]}>
           <boxGeometry args={[DOOR_WIDTH, lintelH, WALL_THICKNESS]} />
-          <meshStandardMaterial color={WALL_COLOR} roughness={0.9} />
+          <meshStandardMaterial color={WALL_COLOR} roughness={0.92} />
         </mesh>
-        {/* neon line around the doorway */}
-        <mesh position={[d.x, DOOR_HEIGHT + 0.04, signZ]}>
-          <boxGeometry args={[DOOR_WIDTH, 0.08, 0.02]} />
-          <meshBasicMaterial color={signColor} toneMapped={false} />
+        {/* door frame: metal jambs + header around the opening (visual only, outside the passage) */}
+        {[-1, 1].map((s) => (
+          <mesh key={s} position={[d.x + s * (DOOR_WIDTH / 2 + 0.08), DOOR_HEIGHT / 2, d.z]}>
+            <boxGeometry args={[0.16, DOOR_HEIGHT, WALL_THICKNESS + 0.1]} />
+            <meshStandardMaterial {...METAL} />
+          </mesh>
+        ))}
+        <mesh position={[d.x, DOOR_HEIGHT + 0.08, d.z]}>
+          <boxGeometry args={[DOOR_WIDTH + 0.32, 0.16, WALL_THICKNESS + 0.1]} />
+          <meshStandardMaterial {...METAL} />
+        </mesh>
+        {/* thin light line under the room name */}
+        <mesh position={[d.x, DOOR_HEIGHT + 0.2, signZ - d.side * 0.04]}>
+          <boxGeometry args={[DOOR_WIDTH * 0.7, 0.03, 0.02]} />
+          <meshBasicMaterial color={glow(signColor, 1.6)} toneMapped={false} />
         </mesh>
         <group position={[d.x, DOOR_HEIGHT + lintelH / 2, signZ]} rotation-y={d.side < 0 ? 0 : Math.PI}>
           {theme?.signIcon === "dna" && <DnaIcon color={signColor} position={[-0.95, 0, 0.02]} />}

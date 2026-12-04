@@ -10,7 +10,7 @@ import { CuboidCollider, CylinderCollider, RigidBody } from "@react-three/rapier
 import * as THREE from "three";
 import { DOOR_WIDTH, ROOM_CELLS, ROOM_INNER_HALF as IN, WALL_HEIGHT, lightPathPoints, toWorld, toWorldRot } from "../../lib/layout";
 import { FONT } from "./Rooms";
-import { FootShadow, softTint } from "./Realism";
+import { FootShadow, getPlasterTexture, glow, plasterTint, softTint } from "./Realism";
 
 // ---------- floor: tiles + circuit traces + a faint DNA symbol, drawn once on a canvas ----------
 function makeFloorTexture(theme, size) {
@@ -19,16 +19,16 @@ function makeFloorTexture(theme, size) {
   const cv = document.createElement("canvas");
   cv.width = cv.height = px;
   const g = cv.getContext("2d");
-  g.fillStyle = theme.floor;
-  g.fillRect(0, 0, px, px);
+  // transparent background: the pattern is drawn over the shared polished stone floor
+  g.clearRect(0, 0, px, px);
   const line = (alpha, width) => {
     g.strokeStyle = theme.floorLine;
     g.globalAlpha = alpha;
     g.lineWidth = width;
   };
   // 1 m tiles
-  line(0.14, 1.5);
-  for (let i = 0; i <= size; i++) {
+  line(0.06, 1.5);
+  for (let i = 0; i <= size; i += 2) {
     g.beginPath(); g.moveTo(i * m, 0); g.lineTo(i * m, px); g.stroke();
     g.beginPath(); g.moveTo(0, i * m); g.lineTo(px, i * m); g.stroke();
   }
@@ -83,16 +83,27 @@ function Floor({ theme }) {
   const tex = useMemo(() => makeFloorTexture(theme, size), [theme, size]);
   useEffect(() => () => tex.dispose(), [tex]);
   return (
-    <mesh rotation-x={-Math.PI / 2} position={[0, 0.004, 0]}>
-      <planeGeometry args={[size, size]} />
-      <meshStandardMaterial map={tex} emissiveMap={tex} emissive="#ffffff" emissiveIntensity={0.35} roughness={0.55} />
-    </mesh>
+    <group>
+      {/* faint tint of the room */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.003, 0]}>
+        <planeGeometry args={[size, size]} />
+        <meshStandardMaterial color={theme.floor} transparent opacity={0.18} roughness={0.3} depthWrite={false} />
+      </mesh>
+      {/* inlaid pattern (circuits, DNA): subtle, no glow */}
+      <mesh rotation-x={-Math.PI / 2} position={[0, 0.005, 0]}>
+        <planeGeometry args={[size, size]} />
+        <meshStandardMaterial map={tex} transparent opacity={0.7} roughness={0.35} depthWrite={false} />
+      </mesh>
+    </group>
   );
 }
 
 // ---------- walls: dark panels with seams + a light strip along the top ----------
 export function WallPanels({ theme }) {
   const h = WALL_HEIGHT;
+  const plaster = getPlasterTexture();
+  const wall = plasterTint(theme.wall);
+  const strip = glow(theme.strip, 1.8);
   const len = IN * 2;
   const seams = [];
   for (let a = -IN + 2; a < IN - 0.5; a += 2) seams.push(a);
@@ -109,24 +120,24 @@ export function WallPanels({ theme }) {
         <group key={i} position={w.pos} rotation-y={w.rot}>
           <mesh>
             <planeGeometry args={[len, h]} />
-            <meshStandardMaterial color={theme.wall} roughness={0.85} />
+            <meshStandardMaterial color={wall} map={plaster} roughness={0.92} />
           </mesh>
           {seams.map((a) => (
             <mesh key={a} position={[a, 0, 0.005]}>
-              <planeGeometry args={[0.025, h]} />
-              <meshBasicMaterial color="#1e2a46" />
+              <planeGeometry args={[0.012, h]} />
+              <meshStandardMaterial color="#1d1e22" roughness={0.9} />
             </mesh>
           ))}
           <mesh position={[0, h / 2 - 0.12, 0.01]}>
-            <planeGeometry args={[len, 0.07]} />
-            <meshBasicMaterial color={theme.strip} toneMapped={false} />
+            <planeGeometry args={[len, 0.04]} />
+            <meshBasicMaterial color={strip} toneMapped={false} />
           </mesh>
         </group>
       ))}
       {[-1, 1].map((s) => (
         <mesh key={s} position={[s * (DOOR_WIDTH / 2 + side), h - 0.12, IN - 0.01]} rotation-y={Math.PI}>
-          <planeGeometry args={[side * 2, 0.07]} />
-          <meshBasicMaterial color={theme.strip} toneMapped={false} />
+          <planeGeometry args={[side * 2, 0.04]} />
+          <meshBasicMaterial color={strip} toneMapped={false} />
         </mesh>
       ))}
     </>

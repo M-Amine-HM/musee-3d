@@ -4,7 +4,14 @@
 // Quality: "high" = every effect, "eco" = no post-processing / reflections / real-time shadows.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
-import { ContactShadows, Environment, Lightformer, PerformanceMonitor, SoftShadows } from "@react-three/drei";
+import {
+  ContactShadows,
+  Environment,
+  Lightformer,
+  MeshReflectorMaterial,
+  PerformanceMonitor,
+  SoftShadows,
+} from "@react-three/drei";
 import * as THREE from "three";
 import { useMuseumStore } from "../../lib/store";
 import { playerLive } from "../../lib/live";
@@ -185,6 +192,213 @@ export function PlayerContactShadow() {
   return (
     <group ref={ref}>
       <ContactShadows position={[0, 0.018, 0]} scale={2.4} far={2} blur={2} opacity={0.6} resolution={256} color="#05060a" />
+    </group>
+  );
+}
+
+// ---------- floor, ceiling, plaster ----------
+const MUSEUM_SIZE = 44; // hall + six rooms fit in 44 × 44 m around the origin
+
+function seeded(seed) {
+  let s = seed;
+  return () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+}
+
+let stoneTextures = null;
+/** Polished stone slabs (2 m) with soft clouding and a few veins, drawn once; + its roughness map. */
+function getStoneTextures() {
+  if (stoneTextures || typeof document === "undefined") return stoneTextures;
+  const px = 1024; // one texture = 4 × 4 m (2 × 2 slabs)
+  const rnd = seeded(11);
+  const make = () => {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = px;
+    return [cv, cv.getContext("2d")];
+  };
+  const [cv, g] = make();
+  g.fillStyle = "#4a4b50";
+  g.fillRect(0, 0, px, px);
+  // clouding: many big, very faint blobs
+  for (let i = 0; i < 260; i++) {
+    const x = rnd() * px, y = rnd() * px, r = 30 + rnd() * 140;
+    const light = rnd() > 0.5;
+    const grad = g.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, light ? "rgba(120,118,114,0.10)" : "rgba(20,20,24,0.10)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = grad;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  // veins
+  g.lineCap = "round";
+  for (let v = 0; v < 9; v++) {
+    let x = rnd() * px, y = rnd() * px, a = rnd() * Math.PI * 2;
+    g.strokeStyle = `rgba(190,188,182,${0.05 + rnd() * 0.08})`;
+    g.lineWidth = 0.8 + rnd() * 1.6;
+    g.beginPath();
+    g.moveTo(x, y);
+    for (let k = 0; k < 40; k++) {
+      a += (rnd() - 0.5) * 0.6;
+      x += Math.cos(a) * 14;
+      y += Math.sin(a) * 14;
+      g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  // joints between the slabs
+  g.strokeStyle = "rgba(10,10,12,0.55)";
+  g.lineWidth = 2;
+  for (const t of [0, px / 2, px]) {
+    g.beginPath(); g.moveTo(t, 0); g.lineTo(t, px); g.stroke();
+    g.beginPath(); g.moveTo(0, t); g.lineTo(px, t); g.stroke();
+  }
+  // roughness: polished (dark) with slightly duller patches and joints
+  const [rcv, rg] = make();
+  rg.fillStyle = "rgb(64,64,64)";
+  rg.fillRect(0, 0, px, px);
+  for (let i = 0; i < 120; i++) {
+    const x = rnd() * px, y = rnd() * px, r = 40 + rnd() * 160;
+    const grad = rg.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, "rgba(150,150,150,0.18)");
+    grad.addColorStop(1, "rgba(150,150,150,0)");
+    rg.fillStyle = grad;
+    rg.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  rg.strokeStyle = "rgb(230,230,230)";
+  rg.lineWidth = 3;
+  for (const t of [0, px / 2, px]) {
+    rg.beginPath(); rg.moveTo(t, 0); rg.lineTo(t, px); rg.stroke();
+    rg.beginPath(); rg.moveTo(0, t); rg.lineTo(px, t); rg.stroke();
+  }
+  const finish = (c, srgb) => {
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(MUSEUM_SIZE / 4, MUSEUM_SIZE / 4);
+    t.anisotropy = 8;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  stoneTextures = { map: finish(cv, true), roughnessMap: finish(rcv, false) };
+  return stoneTextures;
+}
+
+/**
+ * One polished stone floor under the whole museum. High: a blurred real-time reflection
+ * (a single reflector for every room = one extra render). Eco: the same stone, no reflection.
+ */
+export function MuseumFloor({ reflections }) {
+  const tex = getStoneTextures();
+  return (
+    <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]} receiveShadow>
+      <planeGeometry args={[MUSEUM_SIZE, MUSEUM_SIZE]} />
+      {reflections ? (
+        <MeshReflectorMaterial
+          map={tex?.map}
+          roughnessMap={tex?.roughnessMap}
+          roughness={0.28}
+          metalness={0.08}
+          resolution={512}
+          blur={[320, 90]}
+          mixBlur={1}
+          mixStrength={0.55}
+          mirror={0.35}
+          mixContrast={1}
+          depthScale={0.35}
+          minDepthThreshold={0.8}
+          maxDepthThreshold={1.2}
+          color="#d9d6cf"
+        />
+      ) : (
+        <meshStandardMaterial map={tex?.map} roughnessMap={tex?.roughnessMap} roughness={0.3} metalness={0.05} color="#d9d6cf" />
+      )}
+    </mesh>
+  );
+}
+
+let plasterTexture = null;
+/** Very fine plaster grain (multiplies the wall colour). */
+export function getPlasterTexture() {
+  if (plasterTexture || typeof document === "undefined") return plasterTexture;
+  const px = 256;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = px;
+  const g = cv.getContext("2d");
+  const img = g.createImageData(px, px);
+  const rnd = seeded(5);
+  for (let i = 0; i < px * px; i++) {
+    const v = 226 + Math.floor(rnd() * 29);
+    img.data.set([v, v, v, 255], i * 4);
+  }
+  g.putImageData(img, 0, 0);
+  plasterTexture = new THREE.CanvasTexture(cv);
+  plasterTexture.wrapS = plasterTexture.wrapT = THREE.RepeatWrapping;
+  plasterTexture.repeat.set(6, 3);
+  plasterTexture.colorSpace = THREE.SRGBColorSpace;
+  return plasterTexture;
+}
+
+/** Matte plaster colour of a wall, with a slight tint of the room. */
+export const PLASTER = "#3a3b40";
+export function plasterTint(color, amount = 0.22) {
+  return "#" + new THREE.Color(PLASTER).lerp(new THREE.Color(color), amount).getHexString();
+}
+
+/** HDR colour for glowing strips / panels: above 1, so only they reach the bloom threshold. */
+export function glow(color, strength = 2.2) {
+  return new THREE.Color(color).multiplyScalar(strength);
+}
+
+const PANEL = glow(WARM, 1.6);
+
+/**
+ * Ceiling over the whole museum (never casts a shadow: it would hide the skylight), with
+ * recessed light panels and thin light strips in each room's colour.
+ */
+export function Ceiling({ rooms, cells, height }) {
+  return (
+    <group position={[0, height, 0]}>
+      <mesh rotation-x={Math.PI / 2}>
+        <planeGeometry args={[MUSEUM_SIZE, MUSEUM_SIZE]} />
+        <meshStandardMaterial color="#202127" roughness={0.95} />
+      </mesh>
+      {rooms.map((room) => {
+        const c = cells[room.id];
+        if (!c) return null;
+        const hall = room.id === "hall";
+        const panels = hall
+          ? [-15, -9, -3, 3, 9, 15].flatMap((x) => [[c.x + x, c.z - 2.6], [c.x + x, c.z + 2.6]])
+          : [[c.x - 2.6, c.z - 2.6], [c.x + 2.6, c.z - 2.6], [c.x - 2.6, c.z + 2.6], [c.x + 2.6, c.z + 2.6]];
+        const strip = glow(room.color, 1.8);
+        const inset = 0.6;
+        const w = c.w - inset * 2, d = c.d - inset * 2;
+        return (
+          <group key={room.id}>
+            {panels.map(([x, z], i) => (
+              <group key={i} position={[x, -0.01, z]} rotation-x={Math.PI / 2}>
+                <mesh position={[0, 0, -0.005]}>
+                  <planeGeometry args={[hall ? 2.6 : 2.2, 0.9]} />
+                  <meshStandardMaterial color="#131418" roughness={0.6} />
+                </mesh>
+                <mesh>
+                  <planeGeometry args={[hall ? 2.4 : 2.0, 0.7]} />
+                  <meshBasicMaterial color={PANEL} toneMapped={false} />
+                </mesh>
+              </group>
+            ))}
+            {/* thin strips in the room colour, inset from the walls */}
+            {[
+              [c.x, c.z - d / 2, w, 0.05],
+              [c.x, c.z + d / 2, w, 0.05],
+              [c.x - w / 2, c.z, 0.05, d],
+              [c.x + w / 2, c.z, 0.05, d],
+            ].map(([x, z, sx, sz], i) => (
+              <mesh key={`s${i}`} position={[x, -0.012, z]} rotation-x={Math.PI / 2}>
+                <planeGeometry args={[sx, sz]} />
+                <meshBasicMaterial color={strip} toneMapped={false} />
+              </mesh>
+            ))}
+          </group>
+        );
+      })}
     </group>
   );
 }

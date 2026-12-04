@@ -13,7 +13,9 @@ import GuideWaypoint from "./GuideWaypoint";
 import { Sparkles } from "@react-three/drei";
 import {
   BaseLights,
+  Ceiling,
   FocusSpot,
+  MuseumFloor,
   MuseumEnvironment,
   PlayerContactShadow,
   QualityMonitor,
@@ -27,6 +29,7 @@ import {
   ROOM_DESIGNS,
   SPAWN,
   STATION_PLACEMENTS,
+  WALL_HEIGHT,
   centerpieceInteractPoint,
   framePlacements,
   stationInteractPoint,
@@ -116,9 +119,12 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
         <MuseumEnvironment intensity={high ? 0.75 : 0.6} />
         {high && <FocusSpot frame={focusFrame} />}
         <Physics gravity={[0, -9.81, 0]}>
+          <MuseumFloor reflections={high} />
           <Shadowed receive>
             <Rooms rooms={data.rooms} />
           </Shadowed>
+          {/* outside <Shadowed>: the ceiling must never block the main light */}
+          <Ceiling rooms={data.rooms} cells={ROOM_CELLS} height={WALL_HEIGHT} />
           {frames.map((f) => (
             <Frame
               key={f.invention.id}
