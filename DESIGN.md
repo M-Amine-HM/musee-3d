@@ -111,3 +111,21 @@ light specks around the frame; the specks stay still under `prefers-reduced-moti
 - Every action reachable by keyboard; classic view (`/classique`) has all content without 3D.
 - No emoji as the only label (emoji are `aria-hidden`, always with text).
 - Touch targets ≥ 44×44px.
+
+
+## 10. Museum realism skin (challenges, popups)
+The 3D museum is a warm gallery (~3000 K, stone, plaster, bronze frames). The challenge UIs
+follow it with the `.museum-skin` class (globals.css), which re-maps the tokens in its scope:
+
+| Token (in `.museum-skin`) | Value | Use |
+|---|---|---|
+| `--bg` / `--surface` / `--surface-2` | `#111318` / `#181B21` / `#20242C` | dark gallery, plaques |
+| `--border` | bronze `#B08D57` at 42 % | 1px plaque edge (`--metal` full) |
+| `--text` / `--text-muted` | `#F4EDE2` / `#BDB5A8` | warm white, 8.4:1 on surface |
+| `--accent` / `--on-accent` | amber `#FBBF24` / `#1A1204` | primary action, focus ring, highlights |
+| `--cream` | `#FFE4C4` | titles, secondary-button text |
+
+Rules: cards are **plaques** (`.plaque`: bronze border, soft inner shadow, 12px radius); small-caps
+labels use `.cartel-label`; room colours only as small dots/tags; overlays use `.museum-glass`
+(blur, disabled under reduced motion); never rely on colour alone (icon + text). Applied to
+/roue, /casse-site, /comment-ca-marche, /guide-ia, the home Guide IA block and all popups.
