@@ -1,7 +1,7 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 55 / Total 62**
-Next step: Design › realism pass (branch `feature/realism`); remaining unticked items above.
+**Done 61 / Total 69**
+Next step: merge `feature/realism` into main after a look on the demo laptop; remaining unticked items above.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
 
@@ -82,3 +82,10 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] Part 6 — Onboarding: first visit shows 3 tips in the start card (Suivant / Passer / « Ne plus afficher »), finishing it or the box saves onboardingSeen; focus kept in the card, shown after loading, above the HUD on mobile
 - [x] Part 7 — Classic view: room colours (bar, card top, year, chips to jump to a room), discovery progress X / N + per room, "Découverte" check mark (icon + word), lucide icons instead of emoji in the header; cards open the same popup
 - [x] Part 8 — Polish: ambient pad made with Web Audio (no file, off by default, "Son" button, starts after a click), chime on discovery if sound on, "Nouvelle découverte !" toast with X / N and "Salle … complète !" (no animation under reduced motion)
+- [x] Design › realism: quality switch Auto / Haute / Éco (store + HUD button; auto drops to eco on low fps, tested)
+- [x] Design › realism: museum lighting — local image-based light (no HDR download), ACES, soft warm room lights, spotlight on the painting in front of the visitor
+- [x] Design › realism: shadows — directional shadow map 2048 (high) / 1024 (auto), SoftShadows in high, ContactShadows under player, furniture and stations
+- [x] Design › realism: polished stone floor (reflections in high), plaster walls + baseboards, ceiling with light panels and room-colour strips, metal door frames
+- [x] Design › realism: metal frames with depth + glass + label plates, glass display case (transmission in high), oak/steel bench, plants, metal stations
+- [x] Design › realism: fog + post-processing in high only (Bloom on light strips/screens, Vignette, SMAA); eco has none
+- [~] Design › realism: character — no `public/models/player.glb`, capsule kept with a satin material (add a GLB with idle/walk/run to finish)
