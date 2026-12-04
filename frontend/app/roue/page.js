@@ -1,6 +1,9 @@
+// /roue: direct page of the CGI challenge "All in sur l'expérience utilisateur".
+// Same component as the museum popup (station "roue-du-futur"): same store, same AI route.
 import Link from "next/link";
-import RoueDuFutur from "../../components/challenges/RoueDuFutur";
+import { ArrowLeft, LayoutList } from "lucide-react";
 import museum from "../../lib/museum-data.json";
+import RoueClient from "./RoueClient";
 import styles from "./roue.module.css";
 
 export const metadata = {
@@ -11,14 +14,23 @@ export const metadata = {
 export default function RouePage() {
   const station = museum.stations.find((item) => item.id === "roue-du-futur");
   return (
-    <main className={styles.page}>
+    <>
       <header className={styles.topbar}>
         <Link href="/" className={styles.brand}>Musée du Futur 2046</Link>
-        <Link href="/musee" className="btn btn-secondary btn-small">Retour au musée</Link>
+        <nav className={styles.nav} aria-label="Navigation principale">
+          <Link href="/musee" className="btn btn-secondary btn-small">
+            <ArrowLeft size={18} aria-hidden="true" /> Retour au musée
+          </Link>
+          <Link href="/classique" className="btn btn-secondary btn-small">
+            <LayoutList size={18} aria-hidden="true" /> Vue classique
+          </Link>
+        </nav>
       </header>
-      <div className={styles.content}>
-        <RoueDuFutur station={station} standalone />
-      </div>
-    </main>
+      <main id="contenu" className={styles.page}>
+        <div className={styles.content}>
+          <RoueClient station={station} />
+        </div>
+      </main>
+    </>
   );
 }

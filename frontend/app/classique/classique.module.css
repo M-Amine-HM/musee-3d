@@ -264,3 +264,7 @@
 .section {
   scroll-margin-top: var(--space-5);
 }
+
+.direct {
+  margin-top: var(--space-2);
+}
