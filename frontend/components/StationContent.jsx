@@ -8,8 +8,25 @@
 // Nothing else changes: the 3D station, the HUD button and /classique all go through here.
 import { byId, useMuseum } from "../lib/api";
 import styles from "./Content.module.css";
+import CasseSite from "./challenges/CasseSite";
+import Link from "next/link";
+
+function CasseSiteChallenge({ station }) {
+  return (
+    <>
+      <div className={styles.fullscreenAction}>
+        <Link href="/casse-site" className="btn btn-secondary btn-small">Ouvrir en plein écran ↗</Link>
+      </div>
+      <p style={{ margin: "0 0 12px", fontSize: "0.88rem", color: "var(--text-muted)" }}>
+        <strong>Memories of the Future</strong> — Brisez les cadres du musée 3D pour restaurer les inventions oubliées de demain.
+      </p>
+      <CasseSite station={station} />
+    </>
+  );
+}
 
 const CHALLENGES = {
+  "briser-les-cadres": CasseSiteChallenge,
   // "roue-du-futur": RoueDuFutur,
   // "briser-les-cadres": BriserLesCadres,
   // "guide-ia": GuideIA,

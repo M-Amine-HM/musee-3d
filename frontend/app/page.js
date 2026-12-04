@@ -50,6 +50,12 @@ export default function Home() {
               <List size={20} aria-hidden="true" /> Vue classique
             </Link>
             <GuideButton className="btn btn-secondary" />
+            <Link href="/museum" className="btn btn-secondary">
+              Technology Museum
+            </Link>
+            <Link href="/casse-site" className="btn btn-secondary">
+              Capgemini · Casse-site
+            </Link>
           </div>
           <p className={styles.note} {...rise(0.32)}>
             Visite 3D au clavier (ZQSD ou flèches). La vue classique présente tout le musée sans 3D, au clavier et
