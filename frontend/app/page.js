@@ -27,6 +27,12 @@ export default function Home() {
           <Link href="/classique" className="btn btn-secondary">
             Vue classique
           </Link>
+          <Link href="/museum" className="btn btn-secondary">
+            Technology Museum
+          </Link>
+          <Link href="/casse-site" className="btn btn-secondary">
+            Capgemini · Casse-site
+          </Link>
           <GuideButton />
         </div>
         <p className={styles.note}>

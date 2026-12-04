@@ -1,6 +1,11 @@
 .content {
   color: var(--text);
 }
+.fullscreenAction {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-3);
+}
 .meta {
   display: flex;
   flex-wrap: wrap;
