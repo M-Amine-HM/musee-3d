@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import styles from "./CasseSite.module.css";
 import { LEVEL_CONFIGS, POWERUPS, getLevelConfig } from "./casseSiteData";
 import { soundFX } from "./CasseSiteAudio";
+import { useMuseumStore } from "../../lib/store";
 import { useReducedMotion } from "../../lib/useReducedMotion";
 
 const Arena = dynamic(() => import("./CasseSiteArena"), {
@@ -24,7 +25,11 @@ export default function CasseSite({ station }) {
   const [showCollection, setShowCollection] = useState(false);
 
   const [quality, setQuality] = useState("auto");
-  const [muted, setMuted] = useState(false);
+  // shared persisted "Son" setting (off by default); the sound effects are muted unless it is on
+  const sound = useMuseumStore((s) => s.settings.sound);
+  const setSetting = useMuseumStore((s) => s.setSetting);
+  const muted = !sound;
+  soundFX.muted = muted;
   const [message, setMessage] = useState("Appuyez sur ESPACE ou cliquez dans l'arène pour lancer");
   const [rewind, setRewind] = useState(0);
 
@@ -168,9 +173,7 @@ export default function CasseSite({ station }) {
   };
 
   const toggleMute = () => {
-    const next = !muted;
-    setMuted(next);
-    soundFX.muted = next;
+    setSetting("sound", muted); // muted → turn on, otherwise turn off
   };
 
   const completionPct = Math.min(

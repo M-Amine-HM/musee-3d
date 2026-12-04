@@ -4,7 +4,7 @@
 class CasseSiteAudio {
   constructor() {
     this.ctx = null;
-    this.muted = false;
+    this.muted = true; // off until the user turns the shared "Son" setting on
   }
 
   _getCtx() {

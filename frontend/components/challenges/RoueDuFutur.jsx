@@ -84,7 +84,9 @@ export default function RoueDuFutur({ station, standalone = false }) {
   const [result, setResult] = useState(null);
   const [explanationLoading, setExplanationLoading] = useState(false);
   const [announcement, setAnnouncement] = useState("");
-  const [soundEnabled, setSoundEnabled] = useState(false);
+  // one shared, persisted sound setting (off by default): the "Son" button of the museum
+  const soundEnabled = useMuseumStore((s) => s.settings.sound);
+  const setSetting = useMuseumStore((s) => s.setSetting);
   const [fullscreenMessage, setFullscreenMessage] = useState("");
   const timer = useRef(null);
   const pendingRound = useRef(null);
@@ -318,7 +320,7 @@ export default function RoueDuFutur({ station, standalone = false }) {
   async function toggleSound() {
     if (soundEnabled) {
       soundEnabledRef.current = false;
-      setSoundEnabled(false);
+      setSetting("sound", false);
       return;
     }
     try {
@@ -327,9 +329,9 @@ export default function RoueDuFutur({ station, standalone = false }) {
       audioContext.current ||= new AudioContextClass();
       await audioContext.current.resume();
       soundEnabledRef.current = true;
-      setSoundEnabled(true);
+      setSetting("sound", true);
     } catch {
-      setSoundEnabled(false);
+      setSetting("sound", false);
     }
   }
 
@@ -457,7 +459,7 @@ export default function RoueDuFutur({ station, standalone = false }) {
       </button>
 
       <button className={styles.soundToggle} type="button" aria-pressed={soundEnabled} onClick={toggleSound}>
-        Son du jackpot : {soundEnabled ? "activé" : "désactivé"}
+        Son : {soundEnabled ? "activé" : "désactivé"}
       </button>
       {fullscreenMessage && <p className={styles.helper} role="status">{fullscreenMessage}</p>}
 
