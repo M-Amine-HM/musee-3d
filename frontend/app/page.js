@@ -56,6 +56,12 @@ export default function Home() {
             <Link href="/casse-site" className="btn btn-secondary">
               Capgemini · Casse-site
             </Link>
+            <Link href="/visites" className="btn btn-secondary">
+              Visites guidées
+            </Link>
+            <Link href="/visites#exposition-temporaire" className="btn btn-secondary">
+              Exposition temporaire
+            </Link>
             <Link href="/roue" className="btn btn-secondary">
               Roue du Futur — Casino CGI
             </Link>

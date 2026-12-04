@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bot, Compass, Gauge, HelpCircle, LayoutList, Map as MapIcon, Volume2, VolumeX, X } from "lucide-react";
+import { Bot, Compass, Gauge, HelpCircle, LayoutList, Map as MapIcon, Route, Volume2, VolumeX, X } from "lucide-react";
 import { QUALITY_MODES, openGuide, useMuseumStore, useEffectiveQuality } from "../lib/store";
 import { byId, useMuseum } from "../lib/api";
 import Minimap from "./Minimap";
@@ -97,6 +97,10 @@ export default function Hud({ near, started }) {
           <Link href="/classique" className={`btn btn-secondary btn-small ${styles.hudBtn}`}>
             <LayoutList size={18} aria-hidden="true" />
             <span className={styles.label}>Vue classique</span>
+          </Link>
+          <Link href="/visites" className={`btn btn-secondary btn-small ${styles.hudBtn}`}>
+            <Route size={18} aria-hidden="true" />
+            <span className={styles.label}>Visites</span>
           </Link>
           <HudButton icon={Bot} label="Guide IA" primary onClick={() => openGuide()} />
           <HudButton icon={MapIcon} label="Minimap" pressed={settings.minimap} onClick={() => setSetting("minimap", !settings.minimap)} />

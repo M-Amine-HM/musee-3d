@@ -32,6 +32,12 @@ export default function ClassiquePage() {
           <Link href="/roue" className="btn btn-secondary btn-small">
             Roue du Futur
           </Link>
+          <Link href="/visites" className="btn btn-secondary btn-small">
+            Visites guidées
+          </Link>
+          <Link href="/visites#exposition-temporaire" className="btn btn-secondary btn-small">
+            Exposition temporaire
+          </Link>
           <Link href="/verification" className="btn btn-secondary btn-small">
             Vérification des données
           </Link>
