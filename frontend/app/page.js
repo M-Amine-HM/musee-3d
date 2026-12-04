@@ -56,6 +56,9 @@ export default function Home() {
             <Link href="/casse-site" className="btn btn-secondary">
               Capgemini · Casse-site
             </Link>
+            <Link href="/roue" className="btn btn-secondary">
+              Roue du Futur — Casino CGI
+            </Link>
           </div>
           <p className={styles.note} {...rise(0.32)}>
             Visite 3D au clavier (ZQSD ou flèches). La vue classique présente tout le musée sans 3D, au clavier et

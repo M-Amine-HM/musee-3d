@@ -1,6 +1,6 @@
 "use client";
 // /musee — the 3D walking museum. The 3D scene is client-only; HUD, the Guide IA preview panel
-// (Mode A) and popups are HTML on top. /musee?locate=<id> starts a route to an exhibit, ?guide=1 opens the Guide IA.
+// (Mode A) and popups are HTML on top. /musee?locate=<id> (or ?invention=<id>) starts a route to an exhibit, ?guide=1 opens the Guide IA.
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Hud from "../../components/Hud";
@@ -40,7 +40,9 @@ export default function MuseePage() {
     if (handledQuery.current || !started) return; // once the visit has started
     handledQuery.current = true;
     const params = new URLSearchParams(window.location.search);
-    if (params.get("locate")) locateExhibit({ id: params.get("locate") });
+    // ?invention=<id> (Salle des Souvenirs Perdus, Roue du Futur) is the same as ?locate=<id>
+    const target = params.get("locate") || params.get("invention");
+    if (target) locateExhibit({ id: target });
     else if (params.get("guide") === "1") openGuide();
   }, [started, locateExhibit]);
 

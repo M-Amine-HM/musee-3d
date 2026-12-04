@@ -15,6 +15,7 @@ import AiGuideAssistant from "./AiGuideAssistant";
 import styles from "./Content.module.css";
 import CasseSite from "./challenges/CasseSite";
 import Link from "next/link";
+import RoueDuFutur from "./challenges/RoueDuFutur";
 
 function CasseSiteChallenge({ station }) {
   return (
@@ -32,7 +33,7 @@ function CasseSiteChallenge({ station }) {
 
 const CHALLENGES = {
   "briser-les-cadres": CasseSiteChallenge,
-  // "roue-du-futur": RoueDuFutur,
+  "roue-du-futur": RoueDuFutur,
   // "briser-les-cadres": BriserLesCadres,
   "guide-ia": AiGuideAssistant,
   // "visiteurs": Visiteurs,

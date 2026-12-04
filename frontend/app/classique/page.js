@@ -29,6 +29,9 @@ export default function ClassiquePage() {
           <Link href="/musee" className="btn btn-secondary btn-small">
             <Box size={18} aria-hidden="true" /> Visite 3D
           </Link>
+          <Link href="/roue" className="btn btn-secondary btn-small">
+            Roue du Futur
+          </Link>
           <button type="button" className="btn btn-primary btn-small" onClick={() => openStation("guide-ia")}>
             <Bot size={18} aria-hidden="true" /> Guide IA
           </button>

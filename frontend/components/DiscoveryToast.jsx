@@ -5,7 +5,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Sparkles, Trophy } from "lucide-react";
-import { useMuseumStore } from "../lib/store";
+import { DISCOVERY_REWARD, useMuseumStore } from "../lib/store";
 import { chime } from "../lib/sound";
 import styles from "./DiscoveryToast.module.css";
 
@@ -55,7 +55,7 @@ export default function DiscoveryToast() {
               </span>
               <span className={styles.name}>{toast.name}</span>
               <span className={styles.count}>
-                {toast.found} / {toast.total} inventions
+                {toast.found} / {toast.total} inventions · +{DISCOVERY_REWARD} Jetons du Futur
                 <span className={styles.meter} aria-hidden="true">
                   <span style={{ width: `${(toast.found / Math.max(1, toast.total)) * 100}%` }} />
                 </span>

@@ -1,0 +1,565 @@
+.game {
+  --casino-violet: #c084fc;
+  color: var(--text);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse at 50% 0, var(--surface-2), var(--surface) 72%);
+}
+
+.pageTitle {
+  margin: 0 0 var(--space-3);
+  font-size: clamp(1.45rem, 6vw, 2rem);
+}
+
+.header {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg);
+  box-shadow: inset 0 0 24px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.partner {
+  margin: 0 0 var(--space-2);
+  color: var(--casino-violet);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.intro {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+}
+
+.bank {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.gameNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.bank strong {
+  color: var(--warning);
+  font-family: var(--font-heading);
+  font-size: 1.4rem;
+}
+
+.chip,
+.miniChip {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--on-accent);
+  border: 3px dashed var(--warning);
+  border-radius: 50%;
+  background: var(--warning);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--warning) 35%, transparent);
+}
+
+.chip {
+  width: 34px;
+  height: 34px;
+}
+
+.miniChip {
+  width: 22px;
+  height: 22px;
+  font-size: 0.7rem;
+}
+
+.muted,
+.virtualNotice,
+.helper,
+.probabilities span {
+  color: var(--text-muted);
+}
+
+.virtualNotice {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+}
+
+.setup {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-4) 0;
+}
+
+.stepHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.stepHeading > span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 1px solid var(--casino-violet);
+  border-radius: 50%;
+  color: var(--casino-violet);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.stepHeading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.optional {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.betChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.betButton,
+.choice {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 1rem/1.2 var(--font-body);
+  cursor: pointer;
+}
+
+.betButton:hover:not(:disabled),
+.choice:hover {
+  border-color: var(--accent);
+}
+
+.betButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.selected {
+  border-color: var(--accent) !important;
+  background: var(--surface-2) !important;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.fieldLabel {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.select {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.select:disabled {
+  opacity: 0.7;
+}
+
+.probabilities {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--casino-violet);
+  background: var(--bg);
+  font-size: 0.78rem;
+}
+
+.probabilities strong {
+  color: var(--casino-violet);
+}
+
+.cardRow {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px dashed var(--casino-violet);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.cardRow p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.drawButton {
+  justify-self: start;
+  min-height: 44px;
+  border-color: var(--casino-violet);
+  color: var(--casino-violet);
+}
+
+.drawnCard {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--casino-violet);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.drawnCard > span:last-child {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.drawnCard strong {
+  color: var(--casino-violet);
+}
+
+.drawnCard small {
+  color: var(--text-muted);
+}
+
+.drawnCard .clue {
+  color: var(--accent);
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 48px;
+  flex: none;
+  border: 1px solid var(--casino-violet);
+  border-radius: 6px;
+  color: var(--casino-violet);
+  font-size: 1.3rem;
+}
+
+.bluffPanel {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--casino-violet);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.aiLine {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--casino-violet);
+}
+
+.aiLine > span {
+  font-size: 1.4rem;
+}
+
+.aiLine p {
+  margin: var(--space-1) 0 0;
+  color: var(--text);
+}
+
+.helper {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.trustChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.choice {
+  font-size: 0.875rem;
+}
+
+.mainButton {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--space-3);
+}
+
+.mainButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mainButton[aria-disabled="true"]:not(:disabled) {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+.reels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  max-width: 440px;
+  margin: var(--space-4) auto var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-lg);
+  background: radial-gradient(ellipse, var(--surface-2), var(--bg));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--warning) 15%, transparent);
+}
+
+.reelWindow {
+  height: 54px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.reel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateY(0);
+  color: var(--accent);
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 52px;
+}
+
+.reel span {
+  flex: 0 0 52px;
+}
+
+.spinning .reel {
+  animation: reel-spin 2s cubic-bezier(0.14, 0.72, 0.18, 1) both;
+}
+
+.reelLabel {
+  min-height: 24px;
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.jackpotOdds {
+  margin: var(--space-2) 0;
+  color: var(--warning);
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+.live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.result {
+  overflow: hidden;
+  margin-top: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  animation: result-in 260ms ease-out both;
+}
+
+.jackpot {
+  border-color: var(--warning);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--warning) 25%, transparent);
+}
+
+.jackpotBanner {
+  padding: var(--space-3);
+  background: var(--warning);
+  color: var(--on-accent);
+  text-align: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.celebration {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.comment {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.resultBody {
+  padding: var(--space-4);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.year {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  padding: 2px var(--space-3);
+  color: var(--accent);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.future {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.name {
+  margin: 0 0 var(--space-2);
+  font-size: 1.35rem;
+}
+
+.story {
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+}
+
+.roundSummary {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  font-size: 0.875rem;
+}
+
+.roundSummary strong {
+  color: var(--accent);
+}
+
+.resultActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.aiUnavailable {
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.aiAttribution {
+  margin: 0 0 var(--space-3);
+  color: var(--casino-violet);
+  font-size: 0.85rem;
+}
+
+.soundToggle {
+  display: block;
+  min-height: 44px;
+  margin: var(--space-2) auto;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.soundToggle[aria-pressed="true"] {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.visitActions {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.visitButton {
+  justify-self: center;
+  text-align: center;
+}
+
+.unlockProgress {
+  margin: 0;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.returnLink {
+  margin: var(--space-4) 0 0;
+  text-align: center;
+}
+
+.returnLink a { color: var(--accent); }
+
+@keyframes reel-spin {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+@keyframes result-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spinning .reel { animation-name: reel-spin; }
+  .result { animation-name: result-in; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinning .reel,
+  .result { animation: none; }
+}
+
+@media (max-width: 420px) {
+  .game { padding: var(--space-3); }
+  .betChoices,
+  .trustChoices { gap: var(--space-1); }
+  .betButton { gap: var(--space-1); font-size: 0.875rem; }
+  .probabilities { font-size: 0.72rem; }
+  .gameNav { display: grid; grid-template-columns: 1fr 1fr; }
+  .resultActions { display: grid; }
+}

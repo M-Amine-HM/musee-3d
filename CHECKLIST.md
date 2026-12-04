@@ -1,7 +1,7 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 51 / Total 57**
-Next step: UI/UX update done; remaining unticked items above.
+**Done 55 / Total 62**
+Next step: Design › realism pass (branch `feature/realism`); remaining unticked items above.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
 
@@ -36,6 +36,11 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] `onInteract({ type, id })` callback + `openStation(id)` / `StationContent`
 - [x] Home page (story + 3 buttons)
 - [~] Content › invention images: 18/30 (Santé 2, IA & Numérique 5, Énergie 5, Planète 3, Vie quotidienne 3, Espace 0; 2 images set aside in `frontend/images-src/a-classer/`, subject unclear)
+- [x] Roue du Futur (CGI): casino, real backend AI (offline fallback), virtual tokens, discoveries and museum links — merged (PR #2), smoke-tested in the browser
+- [x] Shared progress: +5 tokens per first museum discovery (shown in the discovery toast), wallet and unlock state in the zustand store (`lib/progress.jsx` = adapter)
+- [x] Salle des Souvenirs Perdus: permanent unlock after 5 discoveries and 125 tokens
+- [x] CGI integration: `/roue`, random visit, "Voir dans le musée" guides you to the invention (`/musee?invention=<id>` = `?locate=<id>`), casino 404, jackpot sound off by default
+- [~] Live OpenAI API smoke test (requires `OPENAI_API_KEY`; no key configured in this workspace)
 - [x] `npm run images` (sharp): PNG/JPG → WebP 800×800, resizes big WebP, names `year-short-name` (tested)
 - [x] Images in popup (next/image + alt), 3D frame texture (useTexture), classic view thumbnails (tested)
 - [x] Fallback placeholder (dark, teal border, year) when `image` is null or fails to load (tested with the image blocked)
@@ -52,8 +57,8 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] `prefers-reduced-motion` (slower camera, wheel/robot stop moving, no CSS animation)
 - [x] Browser test: walk into each room, frame, stations, Escape, classic view by keyboard (62/62)
 
-## 5. Partner challenges (placeholders now, real later)
-- [x] CGI — "Roue du Futur" (placeholder popup)
+## 5. Partner challenges
+- [x] CGI — "Roue du Futur" casino challenge, connected to the station and standalone route
 - [x] Polytechnique Sousse — "Guide IA" robot (placeholder popup)
 - [x] BGH — "Visiteurs aujourd'hui" ticket desk (placeholder popup)
 - [x] Capgemini — "Briser les cadres" arcade (placeholder popup)

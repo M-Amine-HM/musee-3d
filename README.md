@@ -21,7 +21,7 @@ Needs Node.js 20 or newer.
 ```bash
 # terminal 1: API
 cd backend
-cp .env.example .env        # PORT=4001, FRONTEND_URL=http://localhost:3001
+cp .env.example .env        # add OPENAI_API_KEY for the CGI croupier (server-side only)
 npm install
 npm run dev                 # http://localhost:4001/api/health → {"status":"ok"}
 
@@ -39,6 +39,8 @@ and shows a **"Mode hors ligne"** notice.
 - `/`: home (story + "Entrer dans le musée", "Vue classique", "Guide IA")
 - `/musee`: the 3D walking museum
 - `/classique`: list view with no 3D (keyboard and screen-reader friendly)
+- `/roue`: standalone CGI casino challenge
+- `/souvenirs-perdus`: bonus gallery, unlocked after 5 first discoveries and 125 tokens
 
 ### API
 | Method | URL | Returns |
@@ -47,6 +49,11 @@ and shows a **"Mode hors ligne"** notice.
 | GET | `/api/rooms` | the 7 rooms (hall + 6) |
 | GET | `/api/inventions` (`?room=sante`) | inventions, optionally for one room |
 | GET | `/api/stations` | the 4 challenge stations |
+| POST | `/api/casino/ai` | CGI prediction, Oracle hint, or level-based invention explanation |
+
+The CGI challenge calls the OpenAI Responses API through a shared backend helper. Set `OPENAI_API_KEY`
+and optionally `OPENAI_MODEL` in `backend/.env`; the browser never receives the key. Without a key,
+the wheel remains playable and marks the AI as unavailable while using the invention's museum story.
 
 ## 2. Controls (in `/musee`)
 
