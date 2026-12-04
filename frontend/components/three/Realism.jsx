@@ -13,6 +13,8 @@ import {
   SoftShadows,
 } from "@react-three/drei";
 import * as THREE from "three";
+import { Bloom, EffectComposer, SMAA, ToneMapping, Vignette } from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import { useMuseumStore } from "../../lib/store";
 import { playerLive } from "../../lib/live";
 
@@ -400,5 +402,22 @@ export function Ceiling({ rooms, cells, height }) {
         );
       })}
     </group>
+  );
+}
+
+// ---------- post-processing (high only) ----------
+/**
+ * Soft bloom only on what is brighter than white (light strips, ceiling panels, screens: their
+ * colours go above 1 with glow()); paintings stay at most white, so they never bloom.
+ * Light vignette, SMAA. The composer turns the renderer tone mapping off: it is redone here.
+ */
+export function Effects() {
+  return (
+    <EffectComposer multisampling={0} enableNormalPass={false}>
+      <Bloom mipmapBlur luminanceThreshold={1} luminanceSmoothing={0.2} intensity={0.6} radius={0.65} />
+      <Vignette offset={0.32} darkness={0.42} />
+      <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      <SMAA />
+    </EffectComposer>
   );
 }

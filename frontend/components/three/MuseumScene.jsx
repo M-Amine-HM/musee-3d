@@ -14,6 +14,7 @@ import { Sparkles } from "@react-three/drei";
 import {
   BaseLights,
   Ceiling,
+  Effects,
   FocusSpot,
   MuseumFloor,
   MuseumEnvironment,
@@ -107,9 +108,9 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
       }}
       aria-label="Vue 3D du musée. Utilisez la vue classique pour une version sans 3D."
     >
-      <color attach="background" args={["#0b1020"]} />
-      {/* soft fog: rooms seen through a doorway fade a little, for depth */}
-      <fog attach="fog" args={["#0b1020", 16, 52]} />
+      <color attach="background" args={["#16171c"]} />
+      {/* subtle fog for depth: rooms seen through a doorway fade a little, paintings stay readable */}
+      <fog attach="fog" args={["#16171c", 20, 62]} />
       {/* museum light: low fill + image-based light; each room's tint comes from its own soft lights */}
       <BaseLights />
       <SunLight shadowSize={shadowSize} />
@@ -197,6 +198,8 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
         </Physics>
         <Ready onReady={onReady} />
       </Suspense>
+      {/* post-processing in high only (none in eco) */}
+      {high && <Effects />}
     </Canvas>
   );
 }
