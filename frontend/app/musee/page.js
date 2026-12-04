@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import Hud from "../../components/Hud";
 import LoadingScreen from "../../components/LoadingScreen";
-import { openGuide, useMuseumStore } from "../../lib/store";
-import { byId, useMuseum } from "../../lib/api";
+import { useMuseumStore } from "../../lib/store";
+import { useMuseum } from "../../lib/api";
 import { useReducedMotion } from "../../lib/useReducedMotion";
 import styles from "./musee.module.css";
 
@@ -23,7 +23,7 @@ export default function MuseePage() {
   const [started, setStarted] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const onReady = useCallback(() => setSceneReady(true), []);
-  const [roomId, setRoomId] = useState("hall");
+  const setCurrentRoom = useMuseumStore((s) => s.setCurrentRoom);
   const [near, setNear] = useState(null);
 
   // 3D scene → React: the visitor pressed E/Enter in front of a frame or a station
@@ -38,13 +38,13 @@ export default function MuseePage() {
           reducedMotion={reducedMotion}
           nearId={near?.id}
           onNear={setNear}
-          onRoom={setRoomId}
+          onRoom={setCurrentRoom}
           onInteract={onInteract}
           onReady={onReady}
         />
       </div>
 
-      <Hud room={byId(data.rooms, roomId)} near={popup ? null : near} offline={data.offline} onGuide={() => openGuide()} />
+      <Hud near={popup ? null : near} started={started} />
 
       <LoadingScreen sceneReady={sceneReady} />
 

@@ -7,8 +7,10 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { CapsuleCollider, RigidBody, useRapier } from "@react-three/rapier";
 import * as THREE from "three";
 import { INTERACT_RADIUS, roomAt } from "../../lib/layout";
+import { playerLive } from "../../lib/live";
 
 const SPEED = 4.2; // m/s
+const RUN = 1.7; // Shift: speed × 1.7
 const CAM_DISTANCE = 4.6; // behind the character
 const CAM_HEIGHT = 3.0; // above the ground
 const LOOK_HEIGHT = 1.3; // the camera looks at the character's head height
@@ -29,7 +31,7 @@ function angleDiff(a, b) {
 
 /** Should E / Enter be left to the focused element? (Enter activates buttons and links.) */
 function belongsToControl(key, el) {
-  if (el?.closest?.("input, textarea, select, dialog, [contenteditable='true']")) return true;
+  if (el?.closest?.("input, textarea, select, dialog, [role='dialog'], [contenteditable='true']")) return true;
   return key === "enter" && !!el?.closest?.("button, a");
 }
 
@@ -86,6 +88,7 @@ export default function Player({
     const down = (e) => {
       const k = e.key.toLowerCase();
       if (live.current.paused) return;
+      if (k === "shift") keys.current.add("run");
       const action = KEYMAP[k];
       if (action) {
         if (k.startsWith("arrow")) e.preventDefault(); // no page scrolling
@@ -99,6 +102,7 @@ export default function Player({
       }
     };
     const up = (e) => {
+      if (e.key === "Shift") keys.current.delete("run");
       const action = KEYMAP[e.key.toLowerCase()];
       if (action) keys.current.delete(action);
     };
@@ -141,7 +145,8 @@ export default function Player({
     if (moving) {
       mx /= len;
       mz /= len;
-      rb.setLinvel({ x: mx * SPEED, y: v.y, z: mz * SPEED }, true);
+      const speed = SPEED * (k.has("run") ? RUN : 1);
+      rb.setLinvel({ x: mx * speed, y: v.y, z: mz * speed }, true);
       // turn toward the walking direction
       const target = Math.atan2(mx, mz);
       facing.current += angleDiff(target, facing.current) * (1 - Math.exp(-12 * dt));
@@ -191,6 +196,12 @@ export default function Player({
       near.current = best;
       live.current.onNear?.(best);
     }
+
+    // shared with the minimap (no React re-render)
+    playerLive.x = p.x;
+    playerLive.z = p.z;
+    playerLive.facing = facing.current;
+    playerLive.ready = true;
 
     // dev only: lets the browser tests read where the visitor is
     if (process.env.NODE_ENV !== "production") {

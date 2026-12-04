@@ -1,9 +1,59 @@
 "use client";
-// HTML overlay above the 3D canvas: title, current room, buttons, help, "Appuyez sur E" hint.
+// HTML overlay above the 3D canvas: title, current room, discovery counter, buttons,
+// minimap, controls help and the "Appuyez sur E" hint.
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Bot, HelpCircle, LayoutList, Map as MapIcon, Volume2, VolumeX } from "lucide-react";
+import { openGuide, useMuseumStore } from "../lib/store";
+import { byId, useMuseum } from "../lib/api";
+import Minimap from "./Minimap";
 import styles from "./Hud.module.css";
 
-export default function Hud({ room, near, offline, onGuide }) {
+const HELP_MS = 10000; // the controls help fades after 10 s (H or "Aide" shows it again)
+
+function HudButton({ icon: Icon, label, pressed, onClick, primary }) {
+  return (
+    <button
+      type="button"
+      className={`btn ${primary ? "btn-primary" : "btn-secondary"} btn-small ${styles.hudBtn}`}
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
+      <Icon size={18} aria-hidden="true" />
+      <span className={styles.label}>{label}</span>
+    </button>
+  );
+}
+
+export default function Hud({ near, started }) {
+  const data = useMuseum();
+  const currentRoom = useMuseumStore((s) => s.currentRoom);
+  const discovered = useMuseumStore((s) => s.discoveredInventions);
+  const settings = useMuseumStore((s) => s.settings);
+  const setSetting = useMuseumStore((s) => s.setSetting);
+  const popupOpen = useMuseumStore((s) => !!s.openPopup);
+  const room = byId(data.rooms, currentRoom);
+  const total = data.inventions.length;
+  const found = data.inventions.filter((i) => discovered.includes(i.id)).length;
+
+  // controls help: visible when the visit starts, hidden after 10 s, H toggles it
+  const [help, setHelp] = useState(true);
+  useEffect(() => {
+    if (!started || !help) return;
+    const t = setTimeout(() => setHelp(false), HELP_MS);
+    return () => clearTimeout(t);
+  }, [started, help]);
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key.toLowerCase() !== "h" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target?.closest?.("input, textarea, select, [contenteditable='true'], [role='dialog']")) return;
+      setHelp((h) => !h);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <>
       <header className={styles.top}>
@@ -11,39 +61,70 @@ export default function Hud({ room, near, offline, onGuide }) {
           <h1 className={styles.title}>
             <Link href="/">Musée du Futur 2046</Link>
           </h1>
-          {offline && <span className="offline">Mode hors ligne</span>}
+          {data.offline && <span className="offline">Mode hors ligne</span>}
         </div>
-        {/* announced to screen readers each time the visitor enters a room */}
-        <p className={styles.room} aria-live="polite">
-          <span className={styles.roomLabel}>Salle :</span>{" "}
-          {room ? (
-            <span className={styles.roomName}>
-              <span className="tag-dot" style={{ background: room.color }} aria-hidden="true" />
-              {room.name}
+
+        <div className={styles.status}>
+          {/* announced to screen readers each time the visitor enters a room */}
+          <p className={styles.room} aria-live="polite">
+            <span className={styles.roomLabel}>Salle :</span>{" "}
+            <span className={styles.roomName} style={{ color: room?.color }}>
+              <span className="tag-dot" style={{ background: room?.color }} aria-hidden="true" />
+              {room?.name ?? "…"}
             </span>
-          ) : (
-            "…"
-          )}
-        </p>
+          </p>
+          <p className={styles.counter} aria-live="polite">
+            Inventions découvertes :{" "}
+            <strong>
+              {found} / {total}
+            </strong>
+            <span className={styles.meter} aria-hidden="true">
+              <span style={{ transform: `scaleX(${total ? found / total : 0})` }} />
+            </span>
+          </p>
+        </div>
+
         <nav className={styles.actions} aria-label="Actions du musée">
-          <Link href="/classique" className="btn btn-secondary btn-small">
-            Vue classique
+          <Link href="/classique" className={`btn btn-secondary btn-small ${styles.hudBtn}`}>
+            <LayoutList size={18} aria-hidden="true" />
+            <span className={styles.label}>Vue classique</span>
           </Link>
-          <button type="button" className="btn btn-primary btn-small" onClick={onGuide}>
-            <span aria-hidden="true">🤖</span> Guide IA
-          </button>
+          <HudButton icon={Bot} label="Guide IA" primary onClick={() => openGuide()} />
+          <HudButton icon={MapIcon} label="Minimap" pressed={settings.minimap} onClick={() => setSetting("minimap", !settings.minimap)} />
+          <HudButton
+            icon={settings.sound ? Volume2 : VolumeX}
+            label="Son"
+            pressed={settings.sound}
+            onClick={() => setSetting("sound", !settings.sound)}
+          />
+          <HudButton icon={HelpCircle} label="Aide" pressed={help} onClick={() => setHelp((h) => !h)} />
         </nav>
       </header>
 
       <div className={styles.hintZone} role="status">
-        {near && (
+        {near && !popupOpen && (
           <p className={styles.hint}>
             <kbd aria-hidden="true">E</kbd> Appuyez sur E — {near.label}
           </p>
         )}
       </div>
 
-      <p className={styles.help}>Flèches / ZQSD pour marcher · E pour interagir · Échap pour fermer</p>
+      {settings.minimap && <Minimap currentRoom={currentRoom} roomName={room?.name} />}
+
+      <AnimatePresence>
+        {help && (
+          <motion.p
+            className={styles.help}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <kbd>ZQSD</kbd>/<kbd>Flèches</kbd> marcher · <kbd>Maj</kbd> courir · <kbd>E</kbd> interagir · <kbd>Échap</kbd>{" "}
+            fermer · <kbd>H</kbd> aide
+          </motion.p>
+        )}
+      </AnimatePresence>
     </>
   );
 }

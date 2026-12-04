@@ -10,7 +10,7 @@
   background: rgb(20 27 46 / 0.88);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(8px);
-  z-index: 2;
+  z-index: var(--z-hud);
 }
 .brand {
   display: flex;
@@ -28,9 +28,42 @@
 .title a:hover {
   color: var(--accent);
 }
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+}
 .room {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.0625rem;
+}
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+.counter strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.meter {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease);
 }
 .roomLabel {
   color: var(--text-muted);
@@ -43,7 +76,14 @@
 }
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
+}
+.hudBtn {
+  padding-inline: var(--space-3);
+}
+.hudBtn[aria-pressed="true"]:not(.btn-primary) {
+  background: rgb(34 211 238 / 0.16);
 }
 
 .hintZone {
@@ -51,7 +91,7 @@
   left: 50%;
   bottom: 64px;
   transform: translateX(-50%);
-  z-index: 2;
+  z-index: var(--z-hud);
   pointer-events: none;
 }
 .hint {
@@ -84,18 +124,41 @@
 
 .help {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  left: 50%;
+  bottom: var(--space-3);
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   margin: 0;
   padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
   text-align: center;
   font-size: 0.9375rem;
   color: var(--text-muted);
-  background: rgb(11 16 32 / 0.8);
-  z-index: 2;
+  background: rgb(11 16 32 / 0.88);
+  z-index: var(--z-hud);
+}
+.help kbd {
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: 600 0.8125rem/1.5 var(--font-body);
 }
 
+/* narrow screens: icon-only buttons (the label stays for screen readers) */
+@media (max-width: 1100px) {
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
 @media (max-width: 640px) {
   .top {
     padding: var(--space-2) var(--space-3);
