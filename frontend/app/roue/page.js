@@ -14,7 +14,7 @@ export const metadata = {
 export default function RouePage() {
   const station = museum.stations.find((item) => item.id === "roue-du-futur");
   return (
-    <>
+    <div className="museum-skin museum-page">
       <header className={styles.topbar}>
         <Link href="/" className={styles.brand}>Musée du Futur 2046</Link>
         <nav className={styles.nav} aria-label="Navigation principale">
@@ -31,6 +31,6 @@ export default function RouePage() {
           <RoueClient station={station} />
         </div>
       </main>
-    </>
+    </div>
   );
 }

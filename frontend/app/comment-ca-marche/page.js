@@ -11,7 +11,7 @@ export const metadata = {
 
 export default function CommentCaMarchePage() {
   return (
-    <>
+    <div className="museum-skin museum-page">
       <a href="#contenu" className={styles.skip}>
         Aller au contenu
       </a>
@@ -229,6 +229,6 @@ export default function CommentCaMarchePage() {
         <Link href="/">Accueil</Link> · <Link href="/musee">Visite 3D</Link> ·{" "}
         <Link href="/classique">Vue classique</Link> · <Link href="/credits">Crédits</Link>
       </footer>
-    </>
+    </div>
   );
 }

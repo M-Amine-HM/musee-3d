@@ -24,7 +24,7 @@
   justify-content: space-between;
   gap: var(--space-3) var(--space-5);
   padding: var(--space-3) var(--space-5);
-  background: rgb(20 27 46 / 0.92);
+  background: rgb(24 27 33 / 0.92);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(8px);
 }

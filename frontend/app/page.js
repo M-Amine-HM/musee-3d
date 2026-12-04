@@ -66,7 +66,7 @@ export default function Home() {
           </p>
         </section>
 
-        <aside className={styles.guide} aria-labelledby="guide-titre" {...rise(0.4)}>
+        <aside className={`museum-skin ${styles.guide}`} aria-labelledby="guide-titre" {...rise(0.4)}>
           <div className={styles.guideIcon} aria-hidden="true">
             <Bot size={36} />
           </div>

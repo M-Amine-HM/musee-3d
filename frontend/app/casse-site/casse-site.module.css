@@ -1,4 +1,4 @@
-.page{min-height:100vh;padding:0 24px 32px;background:radial-gradient(ellipse at 50% 5%,#14283b 0,#0b1020 54%);color:var(--text)}
+.page{min-height:100vh;padding:0 24px 32px;background:radial-gradient(ellipse at 50% 0,#20242c 0,#111318 62%);color:var(--text)}
 .header{max-width:1100px;min-height:66px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--border)}
 .brand{color:var(--text);text-decoration:none;font:700 .75rem var(--font-heading);letter-spacing:.12em}.brand span{color:var(--accent)}
 .header nav{display:flex;align-items:center;gap:24px}.header nav a{color:var(--text-muted);font-size:.82rem;text-decoration:none}.header nav a:hover{color:var(--accent)}

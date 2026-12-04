@@ -47,6 +47,7 @@
 .degradedBanner {
   padding: var(--space-3);
   border: 1px solid var(--warning);
+  border-left-width: 4px;
   border-radius: var(--radius-sm);
   background: rgb(251 191 36 / 0.08);
   color: var(--text);
@@ -78,7 +79,7 @@
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
-  background: rgb(34 211 238 / 0.08);
+  background: rgb(251 191 36 / 0.08);
   font-size: 0.9375rem;
 }
 
@@ -102,7 +103,7 @@
 
 .chipBtn:hover {
   border-color: var(--accent);
-  background: rgb(34 211 238 / 0.12);
+  background: rgb(251 191 36 / 0.12);
 }
 
 .chatLog {
@@ -112,6 +113,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   background: var(--bg);
+  box-shadow: inset 0 6px 14px rgb(0 0 0 / 0.35);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
@@ -126,20 +128,21 @@
 
 .userMsg {
   align-self: flex-end;
-  background: rgb(34 211 238 / 0.14);
-  border-color: rgb(34 211 238 / 0.45);
+  background: rgb(251 191 36 / 0.14);
+  border-color: rgb(251 191 36 / 0.45);
 }
 
 .botMsg {
   align-self: flex-start;
-  background: var(--surface);
+  background: var(--surface-2);
+  box-shadow: var(--plaque-shadow, none);
 }
 
 .sourceBadge {
   margin: 0 0 var(--space-2);
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--metal, var(--accent));
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }

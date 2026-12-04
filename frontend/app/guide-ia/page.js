@@ -20,7 +20,7 @@ export default function GuideIaPage() {
   };
 
   return (
-    <>
+    <div className="museum-skin museum-page">
       <a href="#contenu" className={styles.skip}>
         Aller au contenu
       </a>
@@ -104,6 +104,6 @@ export default function GuideIaPage() {
         <Link href="/comment-ca-marche">Comment marche notre copilote ?</Link> ·{" "}
         <Link href="/credits">Crédits</Link>
       </footer>
-    </>
+    </div>
   );
 }
