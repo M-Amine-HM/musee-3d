@@ -3,9 +3,13 @@
 // one warm spotlight on the painting in front of the visitor, and the auto quality monitor.
 // Quality: "high" = every effect, "eco" = no post-processing / reflections / real-time shadows.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { ContactShadows, Environment, Lightformer, PerformanceMonitor, SoftShadows } from "@react-three/drei";
 import * as THREE from "three";
 import { useMuseumStore } from "../../lib/store";
+import { playerLive } from "../../lib/live";
+
+export { SoftShadows };
 
 /** Warm white of gallery lamps (~3000 K). */
 export const WARM = "#ffe4c4";
@@ -108,4 +112,79 @@ export function lightPoolTexture() {
   g.fillRect(0, 0, s, s);
   poolTexture = new THREE.CanvasTexture(cv);
   return poolTexture;
+}
+
+// ---------- shadows ----------
+/**
+ * Main light of the museum (a skylight seen from far above) — the only real-time shadow caster.
+ * Shadow map 2048 in "high", 1024 in "auto" (while it is high); none in eco (ContactShadows only).
+ * Keyed by map size: three.js only allocates the shadow map once.
+ */
+export function SunLight({ shadowSize }) {
+  const target = useMemo(() => {
+    const o = new THREE.Object3D();
+    o.position.set(0, 0, 0);
+    return o;
+  }, []);
+  return (
+    <>
+      <primitive object={target} />
+      <directionalLight
+        key={shadowSize || "none"}
+        target={target}
+        position={[7, 24, 5]}
+        intensity={0.9}
+        color={WARM}
+        castShadow={!!shadowSize}
+        shadow-mapSize={[shadowSize || 512, shadowSize || 512]}
+        shadow-bias={-0.0004}
+        shadow-normalBias={0.035}
+        shadow-camera-left={-24}
+        shadow-camera-right={24}
+        shadow-camera-top={24}
+        shadow-camera-bottom={-24}
+        shadow-camera-near={2}
+        shadow-camera-far={50}
+      />
+    </>
+  );
+}
+
+/**
+ * Sets castShadow / receiveShadow on every solid mesh inside the group (not on texts, glows or glass:
+ * basic or transparent materials), so each component does not have to tag its meshes one by one.
+ */
+export function Shadowed({ cast = true, receive = false, children }) {
+  const ref = useRef();
+  useEffect(() => {
+    ref.current?.traverse((o) => {
+      if (!o.isMesh) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      const solid = mats.every((m) => m && !m.isMeshBasicMaterial && !m.transparent);
+      if (!solid) return;
+      o.castShadow = cast;
+      o.receiveShadow = receive;
+    });
+  });
+  return <group ref={ref}>{children}</group>;
+}
+
+/** Soft contact shadow on the floor under a piece of furniture: rendered once (static). */
+export function FootShadow({ scale = 2, far = 1.6, opacity = 0.55 }) {
+  return (
+    <ContactShadows position={[0, 0.016, 0]} scale={scale} far={far} blur={2.2} opacity={opacity} resolution={256} frames={1} color="#05060a" />
+  );
+}
+
+/** Contact shadow that follows the visitor (updated every frame, small and low-res: cheap). */
+export function PlayerContactShadow() {
+  const ref = useRef();
+  useFrame(() => {
+    if (ref.current && playerLive.ready) ref.current.position.set(playerLive.x, 0, playerLive.z);
+  });
+  return (
+    <group ref={ref}>
+      <ContactShadows position={[0, 0.018, 0]} scale={2.4} far={2} blur={2} opacity={0.6} resolution={256} color="#05060a" />
+    </group>
+  );
 }

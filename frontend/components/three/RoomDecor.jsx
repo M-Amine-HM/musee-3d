@@ -10,7 +10,7 @@ import { CuboidCollider, CylinderCollider, RigidBody } from "@react-three/rapier
 import * as THREE from "three";
 import { DOOR_WIDTH, ROOM_CELLS, ROOM_INNER_HALF as IN, WALL_HEIGHT, lightPathPoints, toWorld, toWorldRot } from "../../lib/layout";
 import { FONT } from "./Rooms";
-import { softTint } from "./Realism";
+import { FootShadow, softTint } from "./Realism";
 
 // ---------- floor: tiles + circuit traces + a faint DNA symbol, drawn once on a canvas ----------
 function makeFloorTexture(theme, size) {
@@ -297,6 +297,7 @@ function Solid({ type, at, rot = 0, children }) {
   return (
     <group position={[at[0], 0, at[1]]} rotation-y={rot}>
       {children}
+      <FootShadow scale={type === "bench" ? 3 : type === "dnaCase" ? 2.4 : 1.4} />
       {/* colliders: RigidBody reads its world transform from this group when it is created */}
       <RigidBody type="fixed" colliders={false}>
         {s.kind === "cyl" ? (

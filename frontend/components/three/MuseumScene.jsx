@@ -11,8 +11,17 @@ import Player from "./Player";
 import RoomDecor, { RoomAmbience } from "./RoomDecor";
 import GuideWaypoint from "./GuideWaypoint";
 import { Sparkles } from "@react-three/drei";
-import { BaseLights, FocusSpot, MuseumEnvironment, QualityMonitor } from "./Realism";
-import { useEffectiveQuality } from "../../lib/store";
+import {
+  BaseLights,
+  FocusSpot,
+  MuseumEnvironment,
+  PlayerContactShadow,
+  QualityMonitor,
+  Shadowed,
+  SoftShadows,
+  SunLight,
+} from "./Realism";
+import { useEffectiveQuality, useMuseumStore } from "../../lib/store";
 import {
   ROOM_CELLS,
   ROOM_DESIGNS,
@@ -72,6 +81,9 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
   const { frames, stations, designs, interactables } = useExhibits(data);
   const quality = useEffectiveQuality();
   const high = quality === "high";
+  const mode = useMuseumStore((s) => s.settings.quality ?? "auto");
+  // real-time shadow map: 2048 when "high" is chosen, 1024 in auto (while high), none in eco
+  const shadowSize = !high ? 0 : mode === "high" ? 2048 : 1024;
   const focusFrame = useMemo(() => frames.find((f) => f.invention.id === nearId) ?? null, [frames, nearId]);
   // dev only: lets the browser tests walk to any frame / station by its id
   useEffect(() => {
@@ -82,6 +94,7 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
   return (
     <Canvas
       dpr={[1, 2]}
+      shadows="percentage"
       camera={{ fov: 60, near: 0.1, far: 120, position: [SPAWN.x - 5, 3, SPAWN.z] }}
       gl={{
         antialias: true,
@@ -96,12 +109,16 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
       <fog attach="fog" args={["#0b1020", 16, 52]} />
       {/* museum light: low fill + image-based light; each room's tint comes from its own soft lights */}
       <BaseLights />
+      <SunLight shadowSize={shadowSize} />
+      {mode === "high" && <SoftShadows size={18} samples={10} focus={0.6} />}
       <QualityMonitor />
       <Suspense fallback={null}>
         <MuseumEnvironment intensity={high ? 0.75 : 0.6} />
         {high && <FocusSpot frame={focusFrame} />}
         <Physics gravity={[0, -9.81, 0]}>
-          <Rooms rooms={data.rooms} />
+          <Shadowed receive>
+            <Rooms rooms={data.rooms} />
+          </Shadowed>
           {frames.map((f) => (
             <Frame
               key={f.invention.id}
@@ -115,6 +132,7 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
             />
           ))}
           {designs.map((d) => (
+            <Shadowed key={d.room.id} receive>
             <RoomDecor
               key={d.room.id}
               roomId={d.room.id}
@@ -123,6 +141,7 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
               reducedMotion={reducedMotion}
               centerpieceActive={nearId === d.room.id}
             />
+            </Shadowed>
           ))}
           {data.rooms
             .filter((r) => !ROOM_DESIGNS[r.id])
@@ -159,6 +178,7 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, guide
           ))}
           {/* Guide IA "Me guider": glowing route + ring at the exhibit */}
           {guideTarget && <GuideWaypoint target={guideTarget} startPos={guideTarget.startPos} reducedMotion={reducedMotion} />}
+          <PlayerContactShadow />
           <Player
             spawn={SPAWN}
             paused={paused}

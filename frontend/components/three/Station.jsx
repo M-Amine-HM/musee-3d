@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
 import { CuboidCollider, RigidBody } from "@react-three/rapier";
 import { FONT } from "./Rooms";
+import { FootShadow, Shadowed } from "./Realism";
 
 const ACCENT = "#22d3ee";
 const BODY = "#24304f";
@@ -165,7 +166,10 @@ export default function Station({ station, position, rotationY, active, reducedM
         <CuboidCollider args={half} position={[0, half[1], 0]} />
       </RigidBody>
       <group position={position} rotation-y={rotationY}>
-        <Comp reducedMotion={reducedMotion} active={active} />
+        <Shadowed receive>
+          <Comp reducedMotion={reducedMotion} active={active} />
+        </Shadowed>
+        <FootShadow scale={Math.max(half[0], half[2]) * 2 + 1} far={2.2} />
         <Text font={FONT} position={[0, labelY, 0]} fontSize={0.26} color={active ? ACCENT : "#e8edf7"} anchorX="center" anchorY="middle">
           {station.name}
         </Text>

@@ -8,6 +8,7 @@ import { CapsuleCollider, RigidBody, useRapier } from "@react-three/rapier";
 import * as THREE from "three";
 import { INTERACT_RADIUS, roomAt } from "../../lib/layout";
 import { playerLive } from "../../lib/live";
+import { Shadowed } from "./Realism";
 
 const SPEED = 4.2; // m/s
 const RUN = 1.7; // Shift: speed × 1.7
@@ -231,7 +232,9 @@ export default function Player({
       {/* capsule: half-height 0.45 + radius 0.35 → feet 0.8 below the body centre */}
       <CapsuleCollider args={[0.45, 0.35]} />
       <group ref={visual} position={[0, -FEET, 0]}>
-        <CapsuleCharacter />
+        <Shadowed>
+          <CapsuleCharacter />
+        </Shadowed>
       </group>
     </RigidBody>
   );
