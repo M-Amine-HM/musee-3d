@@ -1,6 +1,7 @@
 """Checks the invention images: 3D frame texture, popup, classic list, fallback, credits.
 Run both apps (npm run dev), then:  python tests/e2e_images.py screenshots
 The second pass blocks the CRISPR image to check that the placeholder is shown everywhere."""
+import json
 import math
 import os
 import sys
@@ -78,6 +79,9 @@ with sync_playwright() as p:
 
     for blocked in (False, True):
         tag = "BLOCKED " if blocked else ""
+        DATA = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "frontend", "lib", "museum-data.json"), encoding="utf-8"))
+        N_IMG = sum(1 for i in DATA["inventions"] if i.get("image"))
+        N_PH = len(DATA["inventions"]) - N_IMG
         ctx = b.new_context(viewport={"width": 1280, "height": 760})
         page = ctx.new_page()
         errors, warns = [], []
@@ -92,14 +96,16 @@ with sync_playwright() as p:
         imgs = page.evaluate(IMGS % "main")
         placeholders = page.locator("main [role=img]").count()  # year placeholders (labelled by the alt text)
         if not blocked:
-            check("classique: CRISPR + ARNm thumbnails loaded", len(imgs) == 2 and all(i["ok"] for i in imgs), str(imgs))
-            check("classique: thumbnails carry their alt text", sorted(i["alt"][:12] for i in imgs) == ["Double hélic", "Flacon de va"], str([i["alt"] for i in imgs]))
+            bad = [i for i in imgs if not i["ok"]]
+            check(f"classique: all {N_IMG} thumbnails loaded", len(imgs) == N_IMG and not bad, str(bad or len(imgs)))
+            alts = {i["alt"] for i in imgs}
+            check("classique: thumbnails carry their alt text", all(alts) and any(a.startswith("Double hélice") for a in alts) and any(a.startswith("Flacon") for a in alts), str(sorted(alts)[:3]))
             check("classique: Santé intro shown", page.get_by_text("Bienvenue dans le laboratoire de la salle Santé").count() == 1)
-            check("classique: 13 year placeholders for inventions without image", placeholders == 13, str(placeholders))
+            check(f"classique: {N_PH} year placeholders for inventions without image", placeholders == N_PH, str(placeholders))
             page.screenshot(path=f"{OUT}/classique-images.png", clip={"x": 0, "y": 560, "width": 1280, "height": 420})
         else:
             check(f"{tag}classique: no broken <img> left", all(i["ok"] for i in imgs), str(imgs))
-            check(f"{tag}classique: CRISPR falls back to placeholder (14 placeholders)", placeholders == 14, str(placeholders))
+            check(f"{tag}classique: CRISPR falls back to placeholder ({N_PH + 1} placeholders)", placeholders == N_PH + 1, str(placeholders))
         page.get_by_role("button", name="Les ciseaux génétiques CRISPR").click()
         page.wait_for_timeout(800)
         pimg = page.evaluate(IMGS % "dialog[open]")

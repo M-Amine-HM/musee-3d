@@ -19,6 +19,10 @@
 .img {
   object-fit: cover;
 }
+/* in the popup, show the whole picture (some are wide): letterboxed on the dark background */
+.large .img {
+  object-fit: contain;
+}
 
 /* placeholder: dark, teal border, the year in the middle */
 .placeholder {

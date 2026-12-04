@@ -30,12 +30,24 @@ class TextureBoundary extends Component {
 
 function Picture({ url, faded }) {
   const texture = useTexture(url);
+  // wide or tall images fit inside the square (no stretching), on a dark background
+  const aspect = texture.image ? texture.image.width / texture.image.height : 1;
+  const w = aspect >= 1 ? IMG : IMG * aspect;
+  const h = aspect >= 1 ? IMG / aspect : IMG;
   return (
-    <mesh position={[0, 0, 0.03]}>
-      <planeGeometry args={[IMG, IMG]} />
-      {/* basic + no tone mapping: the image keeps its real colours whatever the lights */}
-      <meshBasicMaterial map={texture} toneMapped={false} color={faded ? "#8d99ab" : "#ffffff"} transparent={faded} opacity={faded ? 0.55 : 1} />
-    </mesh>
+    <group position={[0, 0, 0.03]}>
+      {aspect !== 1 && (
+        <mesh position={[0, 0, -0.002]}>
+          <planeGeometry args={[IMG, IMG]} />
+          <meshBasicMaterial color="#0b1020" />
+        </mesh>
+      )}
+      <mesh>
+        <planeGeometry args={[w, h]} />
+        {/* basic + no tone mapping: the image keeps its real colours whatever the lights */}
+        <meshBasicMaterial map={texture} toneMapped={false} color={faded ? "#8d99ab" : "#ffffff"} transparent={faded} opacity={faded ? 0.55 : 1} />
+      </mesh>
+    </group>
   );
 }
 

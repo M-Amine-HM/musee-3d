@@ -96,9 +96,20 @@ const FRAME_REACH = 1.6; // the visitor interacts from this far in front of a fr
 // Local frame (as seen when entering the room): centre = (0, 0), doorway at local +z (z = 7),
 // back wall at z = -7, left wall at x = -7, right wall at x = +7. toWorld() maps it onto any
 // north or south room, so another room only needs its own entry here.
-// A room without a design keeps the simple layout (frames on the back wall, room-colour light).
+// A room without a design keeps the plain look (room-colour floor and light) but the same 5 frame slots.
 // ---------------------------------------------------------------------------------------------
 const IN = 7 - WALL_THICKNESS / 2; // distance from a room centre to its inner wall faces
+
+// 5 frames in visit order (chronological): left wall near the door → left wall back →
+// back wall left → back wall right → right wall. `along` = position along that wall.
+// Every room uses these slots unless its design gives its own `frames`.
+const FRAME_SLOTS = [
+  { wall: "left", along: 2.6 },
+  { wall: "left", along: -2.6 },
+  { wall: "back", along: -3.2 },
+  { wall: "back", along: 3.2 },
+  { wall: "right", along: -2.6 },
+];
 
 export const ROOM_DESIGNS = {
   sante: {
@@ -114,15 +125,7 @@ export const ROOM_DESIGNS = {
       sign: "#5eead4",
       signIcon: "dna",
     },
-    // 5 frames in visit order (chronological): left wall near the door → left wall back →
-    // back wall left → back wall right → right wall. `along` = position along that wall.
-    frames: [
-      { wall: "left", along: 2.6 },
-      { wall: "left", along: -2.6 },
-      { wall: "back", along: -3.2 },
-      { wall: "back", along: 3.2 },
-      { wall: "right", along: -2.6 },
-    ],
+    frames: FRAME_SLOTS,
     centerpiece: { type: "dnaCase", at: [0, -0.6] }, // glass case with a floating DNA helix (E → room intro)
     decor: [
       { type: "plant", at: [-3, 5.7] },
@@ -156,25 +159,14 @@ const SLOT = {
  * { position, rotationY, interact: { x, z } } — `interact` is the spot in front of the frame.
  */
 export function framePlacements(roomId, count) {
-  const design = ROOM_DESIGNS[roomId];
-  if (design) {
-    if (count > design.frames.length) console.warn(`${roomId}: ${count} inventions, ${design.frames.length} cadres`);
-    return design.frames.slice(0, count).map(({ wall, along }) => {
-      const { p, rot, n } = SLOT[wall](along);
-      const [x, z] = toWorld(roomId, p);
-      const [ix, iz] = toWorld(roomId, [p[0] + n[0] * FRAME_REACH, p[1] + n[1] * FRAME_REACH]);
-      return { position: [x, FRAME_Y, z], rotationY: toWorldRot(roomId, rot), interact: { x: ix, z: iz } };
-    });
-  }
-  const c = ROOM_CELLS[roomId];
-  const spread = count <= 1 ? [0] : count === 2 ? [-3.2, 3.2] : [-4.6, 0, 4.6];
-  const z = c.side * (INNER - 0.06);
-  // south walls are seen from the other side: flip the order so years read left → right
-  return spread.slice(0, count).map((d) => c.side * -d).map((dx) => ({
-    position: [c.x + dx, FRAME_Y, z],
-    rotationY: c.side < 0 ? 0 : Math.PI,
-    interact: { x: c.x + dx, z: z - c.side * FRAME_REACH },
-  }));
+  const slots = ROOM_DESIGNS[roomId]?.frames ?? FRAME_SLOTS;
+  if (count > slots.length) console.warn(`${roomId}: ${count} inventions, ${slots.length} cadres`);
+  return slots.slice(0, count).map(({ wall, along }) => {
+    const { p, rot, n } = SLOT[wall](along);
+    const [x, z] = toWorld(roomId, p);
+    const [ix, iz] = toWorld(roomId, [p[0] + n[0] * FRAME_REACH, p[1] + n[1] * FRAME_REACH]);
+    return { position: [x, FRAME_Y, z], rotationY: toWorldRot(roomId, rot), interact: { x: ix, z: iz } };
+  });
 }
 
 /** Spot in front of a room's centrepiece (e.g. the DNA case), where E opens the room intro. */

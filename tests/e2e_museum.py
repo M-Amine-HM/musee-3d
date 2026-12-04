@@ -103,12 +103,12 @@ with sync_playwright() as p:
     check("west wall blocks the character", not ok and sx > -21, f"x={sx:.2f}")
 
     ROOMS = [("sante", -14, -1, "Santé", "Les ciseaux génétiques CRISPR"),
-             ("ia", -14, 1, "IA & Numérique", "L'IA conversationnelle pour tous"),
+             ("ia", -14, 1, "IA & Numérique", "Le déploiement de la 5G"),
              ("espace", 0, -1, "Espace", "La fusée réutilisable"),
              ("energie", 0, 1, "Énergie", "La fusion nucléaire produit plus qu'elle ne consomme"),
              ("planete", 14, -1, "Planète", "L'Accord de Paris sur le climat"),
              ("quotidien", 14, 1, "Vie quotidienne", "Le vélo en libre-service à grande échelle")]
-    FIRST_IDS = {"sante": ["crispr"], "ia": ["ia-conversationnelle"], "espace": ["fusee-reutilisable"],
+    FIRST_IDS = {"sante": ["crispr"], "ia": ["reseau-5g"], "espace": ["fusee-reutilisable"],
                  "energie": ["fusion-gain"], "planete": ["accord-paris"], "quotidien": ["velo-libre-service"]}
     for rid, cx, side, label, first_inv in ROOMS:
         r1 = w.go(cx, 0)
@@ -210,7 +210,7 @@ with sync_playwright() as p:
     back = page.evaluate("document.activeElement?.innerText || ''")
     check("classique: Escape closes, focus back on the button", not dialog_open(page) and "CRISPR" in back, back[:40])
     n_buttons = page.locator("main button").count()
-    check("classique: 15 inventions + 4 stations as buttons", n_buttons == 19, str(n_buttons))
+    check("classique: 27 inventions + 4 stations as buttons", n_buttons == 31, str(n_buttons))
     page.screenshot(path=f"{OUT}/03-classique-popup.png")
 
     # ---------- home ----------

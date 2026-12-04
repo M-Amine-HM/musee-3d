@@ -134,6 +134,26 @@
       "alt": "Globe terrestre entouré des drapeaux des pays signataires"
     },
     {
+      "id": "recycleur-3d",
+      "room": "planete",
+      "name": "Le recycleur 3D de quartier",
+      "year": 2027,
+      "future": true,
+      "story": "Souvenir du futur : une machine transforme les bouteilles en plastique en objets utiles, imprimés en 3D sur place. Le déchet devient matière première.",
+      "image": "/images/inventions/2027-recycleur-3d.webp",
+      "alt": "Machine lumineuse qui broie des bouteilles en plastique et imprime un gobelet"
+    },
+    {
+      "id": "viande-cultivee",
+      "room": "planete",
+      "name": "La viande cultivée",
+      "year": 2030,
+      "future": true,
+      "story": "Souvenir du futur : de la viande produite à partir de quelques cellules, sans élevage. Elle demande beaucoup moins d'eau, de terres et d'émissions de gaz à effet de serre.",
+      "image": "/images/inventions/2030-viande-cultivee.webp",
+      "alt": "Morceau de viande dans une boîte de laboratoire, à côté d'une fourchette"
+    },
+    {
       "id": "filets-ocean",
       "room": "planete",
       "name": "Les filets autonomes anti-plastique",
@@ -144,24 +164,64 @@
       "alt": "Filets flottants solaires qui récupèrent des déchets plastiques en mer"
     },
     {
+      "id": "jardin-hydroponique",
+      "room": "planete",
+      "name": "Le jardin hydroponique d'appartement",
+      "year": 2039,
+      "future": true,
+      "story": "Souvenir du futur : chaque logement a son potager vertical, sans terre, éclairé par des LED. Salades et tomates poussent toute l'année avec dix fois moins d'eau.",
+      "image": "/images/inventions/2039-jardin-hydroponique.webp",
+      "alt": "Étagères éclairées où poussent salades, herbes et tomates sans terre"
+    },
+    {
+      "id": "reseau-5g",
+      "room": "ia",
+      "name": "Le déploiement de la 5G",
+      "year": 2020,
+      "future": false,
+      "story": "Les antennes 5G se déploient dans les villes : les données circulent jusqu'à dix fois plus vite. Objets connectés, vidéo en direct et services à distance deviennent instantanés.",
+      "image": "/images/inventions/2020-deploiement-5g.webp",
+      "alt": "Antenne relais au-dessus d'une ville la nuit, entourée d'ondes lumineuses et du sigle 5G"
+    },
+    {
       "id": "ia-conversationnelle",
       "room": "ia",
       "name": "L'IA conversationnelle pour tous",
       "year": 2022,
       "future": false,
       "story": "Des assistants capables de dialoguer en langage naturel deviennent accessibles à tout le monde. En quelques mois, des centaines de millions de personnes les utilisent pour apprendre, écrire et coder.",
-      "image": null,
-      "alt": "Bulle de dialogue lumineuse entre une personne et une IA"
+      "image": "/images/inventions/2022-ia-generative.webp",
+      "alt": "Logo lumineux d'une IA générative au-dessus d'un ordinateur portable, avec une fenêtre de conversation"
     },
     {
-      "id": "traducteur-universel",
+      "id": "robots-intelligents",
       "room": "ia",
-      "name": "Le traducteur universel",
-      "year": 2036,
+      "name": "Les robots intelligents",
+      "year": 2030,
       "future": true,
-      "story": "Souvenir du futur : de petits écouteurs traduisent n'importe quelle langue, y compris la langue des signes, en temps réel et avec l'intonation de la personne. Les frontières de la langue tombent.",
-      "image": null,
-      "alt": "Petit écouteur lumineux entouré de lettres de plusieurs alphabets"
+      "story": "Souvenir du futur : des robots capables de comprendre ce qu'on leur dit et d'apprendre de nouvelles tâches aident à la maison, à l'hôpital et dans les usines.",
+      "image": "/images/inventions/2030-robots-intelligents.webp",
+      "alt": "Robot humanoïde blanc qui tient un globe terrestre lumineux dans sa main"
+    },
+    {
+      "id": "informatique-quantique",
+      "room": "ia",
+      "name": "L'informatique quantique utile",
+      "year": 2035,
+      "future": true,
+      "story": "Souvenir du futur : les ordinateurs quantiques résolvent en quelques minutes des calculs qui prendraient des siècles, pour inventer des médicaments et des matériaux nouveaux.",
+      "image": "/images/inventions/2035-informatique-quantique.webp",
+      "alt": "Ordinateur quantique doré en forme de lustre, au milieu de serveurs éclairés en bleu"
+    },
+    {
+      "id": "interface-cerveau",
+      "room": "ia",
+      "name": "L'interface cerveau-ordinateur",
+      "year": 2045,
+      "future": true,
+      "story": "Souvenir du futur : un petit casque lit l'activité du cerveau et permet de commander un ordinateur ou une prothèse par la pensée. Les personnes paralysées retrouvent de l'autonomie.",
+      "image": "/images/inventions/2045-interface-cerveau-ordinateur.webp",
+      "alt": "Profil d'un visage avec un cerveau lumineux, relié à un écran qui affiche des ondes cérébrales"
     },
     {
       "id": "fusion-gain",
@@ -170,8 +230,18 @@
       "year": 2022,
       "future": false,
       "story": "Au laboratoire national Lawrence Livermore, une expérience de fusion libère pour la première fois plus d'énergie que celle apportée par les lasers. Une étape historique vers une énergie propre.",
-      "image": null,
-      "alt": "Chambre de fusion sphérique traversée de faisceaux laser"
+      "image": "/images/inventions/2022-fusion-gain.webp",
+      "alt": "Cœur de réacteur à fusion où brille un plasma orange entouré d'anneaux lumineux"
+    },
+    {
+      "id": "station-recharge",
+      "room": "energie",
+      "name": "La recharge ultra-rapide",
+      "year": 2029,
+      "future": true,
+      "story": "Souvenir du futur : une voiture électrique se recharge en cinq minutes, le temps d'un café, avec une électricité venue du soleil et du vent.",
+      "image": "/images/inventions/2029-station-recharge.webp",
+      "alt": "Voiture électrique branchée à une borne, devant des batteries, des panneaux solaires et des éoliennes"
     },
     {
       "id": "route-solaire",
@@ -180,8 +250,28 @@
       "year": 2033,
       "future": true,
       "story": "Souvenir du futur : des routes équipées de bobines rechargent les véhicules électriques pendant qu'ils roulent. Les grosses batteries deviennent inutiles et les voitures plus légères.",
-      "image": null,
-      "alt": "Voiture électrique sur une route lumineuse qui la recharge"
+      "image": "/images/inventions/2033-route-solaire.webp",
+      "alt": "Voiture électrique sur une autoroute lumineuse qui la recharge sans fil, sous des arches"
+    },
+    {
+      "id": "voiture-solaire",
+      "room": "energie",
+      "name": "La voiture solaire",
+      "year": 2038,
+      "future": true,
+      "story": "Souvenir du futur : la carrosserie de la voiture est couverte de cellules solaires. Pour les trajets du quotidien, elle n'a presque plus besoin d'être branchée.",
+      "image": "/images/inventions/2038-voiture-solaire.webp",
+      "alt": "Voiture couverte de panneaux solaires roulant vers une ville avec des éoliennes"
+    },
+    {
+      "id": "villes-intelligentes",
+      "room": "energie",
+      "name": "Les villes intelligentes",
+      "year": 2040,
+      "future": true,
+      "story": "Souvenir du futur : bâtiments, transports et éclairage partagent leur énergie en temps réel. La ville produit, stocke et redistribue son électricité sans gaspillage.",
+      "image": "/images/inventions/2040-villes-intelligentes.webp",
+      "alt": "Ville la nuit traversée par un train, avec des icônes de réseau, d'énergie et de transport"
     },
     {
       "id": "velo-libre-service",
@@ -192,6 +282,36 @@
       "story": "Paris lance des milliers de vélos en libre-service accessibles jour et nuit. Le modèle se répand dans des centaines de villes et change la façon de se déplacer en ville.",
       "image": null,
       "alt": "Rangée de vélos en libre-service à une borne en ville"
+    },
+    {
+      "id": "iphone",
+      "room": "quotidien",
+      "name": "Le smartphone tactile",
+      "year": 2007,
+      "future": false,
+      "story": "Un téléphone sans clavier, avec un grand écran tactile et Internet dans la poche. En quelques années, il change notre façon de communiquer, de s'orienter et de s'informer.",
+      "image": "/images/inventions/2007-innovation-iphone.webp",
+      "alt": "Premier smartphone tactile de 2007 posé devant un globe connecté et des icônes d'applications"
+    },
+    {
+      "id": "telephone-reparable",
+      "room": "quotidien",
+      "name": "Le téléphone réparable à vie",
+      "year": 2031,
+      "future": true,
+      "story": "Souvenir du futur : chaque pièce d'un téléphone se change en quelques minutes, guidée par un hologramme. On ne jette plus un appareil parce que l'écran est cassé.",
+      "image": "/images/inventions/2031-telephone-reparable.webp",
+      "alt": "Téléphone à l'écran fissuré dans une vitrine, réparé par un faisceau holographique"
+    },
+    {
+      "id": "realite-augmentee",
+      "room": "quotidien",
+      "name": "Les lunettes de réalité augmentée",
+      "year": 2037,
+      "future": true,
+      "story": "Souvenir du futur : des lunettes légères affichent l'itinéraire, la traduction d'un panneau ou les sous-titres d'une conversation directement devant nos yeux.",
+      "image": "/images/inventions/2037-realite-augmentee.webp",
+      "alt": "Lunettes transparentes qui affichent une carte et des informations devant une ville"
     },
     {
       "id": "maison-eau",
