@@ -6,6 +6,8 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { HumanoidCharacter } from "./Humanoid";
+import { CapsuleCollider, RigidBody } from "@react-three/rapier";
+import { playerLive } from "../../lib/live";
 import { Shadowed } from "./Realism";
 
 const PALETTES = [
@@ -20,6 +22,11 @@ const PALETTES = [
 ];
 const STAND_DIST = 2.2; // metres in front of the painting
 const PAUSE = 1.6;
+const HALF = 0.45; // capsule half-height; radius 0.3 → centre 0.75 above the feet
+const CENTER_Y = HALF + 0.3;
+const STOP_DIST = 1.3; // a walker waits while the player is this close
+const GO_DIST = 1.6; // …and resumes once the player is this far
+const yawQuat = (yaw) => ({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) });
 
 /** Spot in front of a frame, shifted along the wall so it does not hide the painting. */
 function spotFor(frame, shift = 0, dist = STAND_DIST) {
@@ -41,21 +48,24 @@ function Standing({ spot, palette, scale, phase, calm }) {
     g.current.rotation.z = Math.sin(clock.elapsedTime * 0.7 + phase) * 0.012;
   });
   return (
-    <group position={[spot.x, 0, spot.z]} rotation={[0, spot.yaw, 0]} scale={scale}>
-      <group ref={g}>
-        <Shadowed>
-          <HumanoidCharacter speedRef={speedRef} reducedMotion={calm} palette={palette} />
-        </Shadowed>
+    <RigidBody type="kinematicPosition" colliders={false} position={[spot.x, CENTER_Y, spot.z]} rotation={[0, spot.yaw, 0]}>
+      <CapsuleCollider args={[HALF, 0.3]} />
+      <group position={[0, -CENTER_Y, 0]} scale={scale}>
+        <group ref={g}>
+          <Shadowed>
+            <HumanoidCharacter speedRef={speedRef} reducedMotion={calm} palette={palette} />
+          </Shadowed>
+        </group>
       </group>
-    </group>
+    </RigidBody>
   );
 }
 
 function Walker({ a, b, palette, scale, offset, speed = 1, pause = PAUSE, startAt = 0, cast = true }) {
-  const root = useRef();
+  const body = useRef();
   const speedRef = useRef(0);
   const SPEED = speed;
-  const st = useRef({ t: offset, leg: 0, yaw: a.yaw, x: a.x + (b.x - a.x) * startAt, z: a.z + (b.z - a.z) * startAt });
+  const st = useRef({ v: 0, blocked: false, t: offset, leg: 0, yaw: a.yaw, x: a.x + (b.x - a.x) * startAt, z: a.z + (b.z - a.z) * startAt });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.1);
     const s = st.current;
@@ -64,33 +74,41 @@ function Walker({ a, b, palette, scale, offset, speed = 1, pause = PAUSE, startA
     const dx = to.x - s.x;
     const dz = to.z - s.z;
     const dist = Math.hypot(dx, dz);
-    let moving = false;
+    // never push the player: wait while they are close, resume when they leave
+    const pd = Math.hypot(playerLive.x - s.x, playerLive.z - s.z);
+    if (playerLive.ready) s.blocked = s.blocked ? pd < GO_DIST : pd < STOP_DIST;
+    s.v += ((s.blocked ? 0 : SPEED) - s.v) * (1 - Math.exp(-6 * dt)); // smooth accel / decel
     let targetYaw = from.yaw;
     if (s.t > 0) {
-      s.t -= dt; // pausing in front of the painting
+      if (!s.blocked) s.t -= dt; // pausing in front of the painting
+      s.v = 0;
       targetYaw = from.yaw;
     } else if (dist > 0.05) {
-      const step = Math.min(SPEED * dt, dist);
+      const step = Math.min(s.v * dt, dist);
       s.x += (dx / dist) * step;
       s.z += (dz / dist) * step;
       targetYaw = Math.atan2(dx, dz);
-      moving = true;
     } else {
       s.leg = 1 - s.leg;
       s.t = pause;
       targetYaw = to.yaw;
     }
     s.yaw += Math.atan2(Math.sin(targetYaw - s.yaw), Math.cos(targetYaw - s.yaw)) * (1 - Math.exp(-5 * dt));
-    speedRef.current = moving ? SPEED * 3.4 : 0; // scaled so the swing reads as a real walk
-    root.current.position.set(s.x, 0, s.z);
-    root.current.rotation.y = s.yaw;
+    // the walk animation follows the real speed (scaled so the swing reads as a real walk)
+    speedRef.current = s.v > 0.05 ? s.v * 3.4 : 0;
+    // moved ONLY through the physics body, so the player's body collides with it
+    body.current?.setNextKinematicTranslation({ x: s.x, y: CENTER_Y, z: s.z });
+    body.current?.setNextKinematicRotation(yawQuat(s.yaw));
   });
   return (
-    <group ref={root} position={[a.x, 0, a.z]} scale={scale}>
-      <Shadowed cast={cast}>
-        <HumanoidCharacter speedRef={speedRef} palette={palette} />
-      </Shadowed>
-    </group>
+    <RigidBody ref={body} type="kinematicPosition" colliders={false} position={[st.current.x, CENTER_Y, st.current.z]} rotation={[0, a.yaw, 0]}>
+      <CapsuleCollider args={[HALF, 0.3]} />
+      <group position={[0, -CENTER_Y, 0]} scale={scale}>
+        <Shadowed cast={cast}>
+          <HumanoidCharacter speedRef={speedRef} palette={palette} />
+        </Shadowed>
+      </group>
+    </RigidBody>
   );
 }
 
