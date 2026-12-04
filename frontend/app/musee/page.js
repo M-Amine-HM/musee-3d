@@ -6,6 +6,7 @@ import Hud from "../../components/Hud";
 import LoadingScreen from "../../components/LoadingScreen";
 import RoomTitle from "../../components/RoomTitle";
 import StartCard from "../../components/StartCard";
+import AmbientSound from "../../components/AmbientSound";
 import { useMuseumStore } from "../../lib/store";
 import { useMuseum } from "../../lib/api";
 import { useReducedMotion } from "../../lib/useReducedMotion";
@@ -45,6 +46,7 @@ export default function MuseePage() {
         />
       </div>
 
+      <AmbientSound active={started} />
       <RoomTitle enabled={started && !popup} />
       <Hud near={popup ? null : near} started={started} />
 

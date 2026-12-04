@@ -1,7 +1,7 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 50 / Total 57**
-Next step: UI/UX update, Part 8 (sound, discovery reward).
+**Done 51 / Total 57**
+Next step: UI/UX update done; remaining unticked items above.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
 
@@ -76,4 +76,4 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] Part 5 — Invention popup: Radix Dialog + framer-motion (instant with reduced motion), image left / text right (stacked on mobile), year + room badges, sections L'histoire / L'impact / Le saviez-vous ? (hidden if empty), « Demander au Guide IA » (passes the invention as context), « Invention suivante », focus back to the opener; marks the invention discovered; station + room popups in the same style (tested)
 - [x] Part 6 — Onboarding: first visit shows 3 tips in the start card (Suivant / Passer / « Ne plus afficher »), finishing it or the box saves onboardingSeen; focus kept in the card, shown after loading, above the HUD on mobile
 - [x] Part 7 — Classic view: room colours (bar, card top, year, chips to jump to a room), discovery progress X / N + per room, "Découverte" check mark (icon + word), lucide icons instead of emoji in the header; cards open the same popup
-- [ ] Part 8 — Polish: ambient sound, discovery reward
+- [x] Part 8 — Polish: ambient pad made with Web Audio (no file, off by default, "Son" button, starts after a click), chime on discovery if sound on, "Nouvelle découverte !" toast with X / N and "Salle … complète !" (no animation under reduced motion)
