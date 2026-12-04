@@ -38,3 +38,8 @@
 .large .year {
   font-size: clamp(2.5rem, 8vw, 4rem);
 }
+/* "fading memory" (future invention not restored yet): slightly faded and blurred, static */
+.faded {
+  opacity: 0.7;
+  filter: blur(0.6px) saturate(0.6);
+}

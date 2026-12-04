@@ -9,6 +9,7 @@ import {
   DOOR_WIDTH,
   ENTRANCE,
   ROOM_CELLS,
+  ROOM_DESIGNS,
   WALLS,
   WALL_HEIGHT,
   WALL_THICKNESS,
@@ -28,7 +29,7 @@ function Floors({ rooms }) {
       </RigidBody>
       {rooms.map((room) => {
         const c = ROOM_CELLS[room.id];
-        if (!c) return null;
+        if (!c || ROOM_DESIGNS[room.id]) return null; // themed rooms: floor drawn by RoomDecor
         return (
           <mesh key={room.id} rotation-x={-Math.PI / 2} position={[c.x, 0, c.z]}>
             <planeGeometry args={[c.w, c.d]} />
@@ -62,6 +63,8 @@ function Doorways({ roomsById }) {
   return DOORS.map((d) => {
     const room = roomsById[d.roomId];
     if (!room) return null;
+    const theme = ROOM_DESIGNS[d.roomId]?.theme;
+    const signColor = theme?.sign ?? room.color;
     // the sign faces the hall: north doors face +z, south doors face -z
     const signZ = d.z - d.side * (WALL_THICKNESS / 2 + 0.02);
     return (
@@ -73,22 +76,55 @@ function Doorways({ roomsById }) {
         {/* neon line around the doorway */}
         <mesh position={[d.x, DOOR_HEIGHT + 0.04, signZ]}>
           <boxGeometry args={[DOOR_WIDTH, 0.08, 0.02]} />
-          <meshBasicMaterial color={room.color} toneMapped={false} />
+          <meshBasicMaterial color={signColor} toneMapped={false} />
         </mesh>
-        <Text
-          font={FONT}
-          position={[d.x, DOOR_HEIGHT + lintelH / 2, signZ]}
-          rotation-y={d.side < 0 ? 0 : Math.PI}
-          fontSize={0.42}
-          color={room.color}
-          anchorX="center"
-          anchorY="middle"
-        >
-          {room.name}
-        </Text>
+        <group position={[d.x, DOOR_HEIGHT + lintelH / 2, signZ]} rotation-y={d.side < 0 ? 0 : Math.PI}>
+          {theme?.signIcon === "dna" && <DnaIcon color={signColor} position={[-0.95, 0, 0.02]} />}
+          <Text
+            font={FONT}
+            position={[theme?.signIcon ? 0.25 : 0, 0, 0]}
+            fontSize={0.42}
+            color={signColor}
+            anchorX="center"
+            anchorY="middle"
+          >
+            {room.name}
+          </Text>
+        </group>
       </group>
     );
   });
+}
+
+/** Small glowing DNA icon for a doorway sign (two strands of dots + rungs, drawn in code). */
+function DnaIcon({ color, position }) {
+  const dots = [];
+  for (let i = 0; i < 9; i++) {
+    const t = i / 8;
+    const y = -0.27 + t * 0.54;
+    const x = Math.sin(t * Math.PI * 2) * 0.13;
+    dots.push({ y, x });
+  }
+  return (
+    <group position={position}>
+      {dots.map(({ x, y }, i) => (
+        <group key={i} position={[0, y, 0]}>
+          <mesh position={[x, 0, 0]}>
+            <circleGeometry args={[0.035, 12]} />
+            <meshBasicMaterial color={color} toneMapped={false} />
+          </mesh>
+          <mesh position={[-x, 0, 0]}>
+            <circleGeometry args={[0.035, 12]} />
+            <meshBasicMaterial color="#fbbf24" toneMapped={false} />
+          </mesh>
+          <mesh position={[0, 0, -0.001]}>
+            <planeGeometry args={[Math.abs(2 * x), 0.012]} />
+            <meshBasicMaterial color={color} transparent opacity={0.6} toneMapped={false} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
 }
 
 function RoomNames({ rooms }) {
@@ -138,7 +174,7 @@ function Entrance() {
 function RoomLights({ rooms }) {
   return rooms.map((room) => {
     const c = ROOM_CELLS[room.id];
-    if (!c) return null;
+    if (!c || ROOM_DESIGNS[room.id]) return null; // themed rooms: lights in RoomDecor
     // the long hall gets three lights, the other rooms one
     const xs = room.id === "hall" ? [c.x - 13, c.x, c.x + 13] : [c.x];
     return xs.map((x) => (

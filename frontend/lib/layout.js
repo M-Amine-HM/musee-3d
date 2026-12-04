@@ -88,21 +88,115 @@ export function roomNamePlacement(roomId) {
   return { position: [c.x, 3.6, c.side * (INNER - 0.05)], rotationY: c.side < 0 ? 0 : Math.PI };
 }
 
+export const FRAME_Y = 2.3; // height of a frame's picture centre
+const FRAME_REACH = 1.6; // the visitor interacts from this far in front of a frame
+
+// ---------------------------------------------------------------------------------------------
+// Room designs: theme colours, frame slots and decor of a room, in ROOM-LOCAL coordinates.
+// Local frame (as seen when entering the room): centre = (0, 0), doorway at local +z (z = 7),
+// back wall at z = -7, left wall at x = -7, right wall at x = +7. toWorld() maps it onto any
+// north or south room, so another room only needs its own entry here.
+// A room without a design keeps the simple layout (frames on the back wall, room-colour light).
+// ---------------------------------------------------------------------------------------------
+const IN = 7 - WALL_THICKNESS / 2; // distance from a room centre to its inner wall faces
+
+export const ROOM_DESIGNS = {
+  sante: {
+    theme: {
+      floor: "#0a1426", // dark navy tiles
+      floorLine: "#2dd4bf", // teal lines (tiles, circuits, DNA symbol)
+      floorPattern: "dna",
+      wall: "#101a2e", // dark wall panels
+      strip: "#5eead4", // teal/mint light strip along the top of the walls
+      light: "#5eead4", // soft teal room light
+      frame: "#f59e0b", // amber frame borders
+      frameLight: "#fbbf24", // warm amber light on the frames
+      sign: "#5eead4",
+      signIcon: "dna",
+    },
+    // 5 frames in visit order (chronological): left wall near the door → left wall back →
+    // back wall left → back wall right → right wall. `along` = position along that wall.
+    frames: [
+      { wall: "left", along: 2.6 },
+      { wall: "left", along: -2.6 },
+      { wall: "back", along: -3.2 },
+      { wall: "back", along: 3.2 },
+      { wall: "right", along: -2.6 },
+    ],
+    centerpiece: { type: "dnaCase", at: [0, -0.6] }, // glass case with a floating DNA helix (E → room intro)
+    decor: [
+      { type: "plant", at: [-3, 5.7] },
+      { type: "plant", at: [3, 5.7] },
+      { type: "bench", at: [3.6, 2.6], rot: 0 },
+    ],
+    lightPath: { start: [0, 5.6] }, // glowing floor line: doorway → frame 1 → … → frame 5
+  },
+};
+
+/** Local [x, z] in a room → world [x, z]. */
+export function toWorld(roomId, [lx, lz]) {
+  const c = ROOM_CELLS[roomId];
+  const s = c.side < 0 ? 1 : -1; // south rooms are the same plan turned around
+  return [c.x + s * lx, c.z + s * lz];
+}
+/** Local rotation around y → world rotation. */
+export function toWorldRot(roomId, rot = 0) {
+  return rot + (ROOM_CELLS[roomId].side < 0 ? 0 : Math.PI);
+}
+
+// a frame slot on a wall: local position, rotation (facing into the room) and normal
+const SLOT = {
+  left: (a) => ({ p: [-IN + 0.06, a], rot: Math.PI / 2, n: [1, 0] }),
+  right: (a) => ({ p: [IN - 0.06, a], rot: -Math.PI / 2, n: [-1, 0] }),
+  back: (a) => ({ p: [a, -IN + 0.06], rot: 0, n: [0, 1] }),
+};
+
 /**
- * Frames on the back wall of a room. Returns one placement per invention:
+ * Where a room's frames go. Returns one placement per invention (in the order given):
  * { position, rotationY, interact: { x, z } } — `interact` is the spot in front of the frame.
  */
 export function framePlacements(roomId, count) {
+  const design = ROOM_DESIGNS[roomId];
+  if (design) {
+    if (count > design.frames.length) console.warn(`${roomId}: ${count} inventions, ${design.frames.length} cadres`);
+    return design.frames.slice(0, count).map(({ wall, along }) => {
+      const { p, rot, n } = SLOT[wall](along);
+      const [x, z] = toWorld(roomId, p);
+      const [ix, iz] = toWorld(roomId, [p[0] + n[0] * FRAME_REACH, p[1] + n[1] * FRAME_REACH]);
+      return { position: [x, FRAME_Y, z], rotationY: toWorldRot(roomId, rot), interact: { x: ix, z: iz } };
+    });
+  }
   const c = ROOM_CELLS[roomId];
   const spread = count <= 1 ? [0] : count === 2 ? [-3.2, 3.2] : [-4.6, 0, 4.6];
   const z = c.side * (INNER - 0.06);
   // south walls are seen from the other side: flip the order so years read left → right
   return spread.slice(0, count).map((d) => c.side * -d).map((dx) => ({
-    position: [c.x + dx, 1.75, z],
+    position: [c.x + dx, FRAME_Y, z],
     rotationY: c.side < 0 ? 0 : Math.PI,
-    interact: { x: c.x + dx, z: z - c.side * 1.6 },
+    interact: { x: c.x + dx, z: z - c.side * FRAME_REACH },
   }));
 }
+
+/** Spot in front of a room's centrepiece (e.g. the DNA case), where E opens the room intro. */
+export function centerpieceInteractPoint(roomId) {
+  const cp = ROOM_DESIGNS[roomId]?.centerpiece;
+  if (!cp) return null;
+  const [x, z] = toWorld(roomId, [cp.at[0], cp.at[1] + 1.8]); // in front of it, on the doorway side
+  return { x, z };
+}
+
+/** Points of the glowing floor path (local): doorway, then the spot in front of each frame. */
+export function lightPathPoints(roomId, count) {
+  const design = ROOM_DESIGNS[roomId];
+  if (!design?.lightPath) return [];
+  const stops = design.frames.slice(0, count).map(({ wall, along }) => {
+    const { p, n } = SLOT[wall](along);
+    return [p[0] + n[0] * FRAME_REACH, p[1] + n[1] * FRAME_REACH];
+  });
+  return [design.lightPath.start, ...stops];
+}
+
+export const ROOM_INNER_HALF = IN;
 
 // Challenge stations in the hall. `rotationY` = which way the front faces
 // (0 = +z, i.e. toward the south side of the hall).

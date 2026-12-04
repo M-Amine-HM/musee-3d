@@ -10,9 +10,9 @@ import styles from "./InventionImage.module.css";
  * decorative: true when the same information is already given as text next to it
  * (e.g. inside a button that already says the invention's name) → alt="".
  */
-export default function InventionImage({ invention, size = "large", decorative = false }) {
+export default function InventionImage({ invention, size = "large", decorative = false, faded = false }) {
   const [failed, setFailed] = useState(false);
-  const cls = `${styles.box} ${styles[size]}`;
+  const cls = `${styles.box} ${styles[size]}${faded ? ` ${styles.faded}` : ""}`;
 
   if (!invention.image || failed) {
     return (

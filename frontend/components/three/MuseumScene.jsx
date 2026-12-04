@@ -1,23 +1,44 @@
 "use client";
 // The 3D museum: Canvas + lights + physics. Loaded client-side only (see app/musee/page.js).
-import { Suspense, useMemo } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Physics } from "@react-three/rapier";
 import Rooms from "./Rooms";
 import Frame from "./Frame";
 import Station from "./Station";
 import Player from "./Player";
-import { SPAWN, STATION_PLACEMENTS, framePlacements, stationInteractPoint } from "../../lib/layout";
+import RoomDecor from "./RoomDecor";
+import {
+  ROOM_DESIGNS,
+  SPAWN,
+  STATION_PLACEMENTS,
+  centerpieceInteractPoint,
+  framePlacements,
+  stationInteractPoint,
+} from "../../lib/layout";
 
 /** Frames (from the data) + stations, each with its position and interaction spot. */
 function useExhibits(data) {
   return useMemo(() => {
     const frames = [];
+    const designs = [];
     for (const room of data.rooms) {
-      const list = data.inventions.filter((i) => i.room === room.id);
+      // chronological order = the order of the visit path
+      const list = data.inventions.filter((i) => i.room === room.id).sort((a, b) => a.year - b.year);
+      const design = ROOM_DESIGNS[room.id];
       framePlacements(room.id, list.length).forEach((place, i) => {
-        frames.push({ invention: list[i], color: room.color, ...place });
+        const inv = list[i];
+        frames.push({
+          invention: inv,
+          color: design?.theme.frame ?? room.color,
+          faded: !!inv.future && !inv.restored, // a memory of the future that is fading away
+          ...place,
+        });
       });
+      if (design) {
+        const cp = centerpieceInteractPoint(room.id);
+        designs.push({ room, design, frameCount: Math.min(list.length, design.frames.length), interact: cp });
+      }
     }
     const stations = data.stations
       .filter((s) => STATION_PLACEMENTS[s.id])
@@ -25,13 +46,22 @@ function useExhibits(data) {
     const interactables = [
       ...frames.map((f) => ({ type: "invention", id: f.invention.id, label: f.invention.name, ...f.interact })),
       ...stations.map((s) => ({ type: "station", id: s.station.id, label: s.station.name, ...s.interact })),
+      ...designs
+        .filter((d) => d.interact)
+        .map((d) => ({ type: "room", id: d.room.id, label: `Vitrine — La salle ${d.room.name}`, ...d.interact })),
     ];
-    return { frames, stations, interactables };
+    return { frames, stations, designs, interactables };
   }, [data]);
 }
 
 export default function MuseumScene({ data, paused, reducedMotion, nearId, onNear, onRoom, onInteract }) {
-  const { frames, stations, interactables } = useExhibits(data);
+  const { frames, stations, designs, interactables } = useExhibits(data);
+  // dev only: lets the browser tests walk to any frame / station by its id
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production") {
+      window.__museeTargets = Object.fromEntries(interactables.map((i) => [i.id, { x: i.x, z: i.z, type: i.type }]));
+    }
+  }, [interactables]);
   return (
     <Canvas
       dpr={[1, 2]}
@@ -54,6 +84,18 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, onNea
               position={f.position}
               rotationY={f.rotationY}
               active={nearId === f.invention.id}
+              faded={f.faded}
+              reducedMotion={reducedMotion}
+            />
+          ))}
+          {designs.map((d) => (
+            <RoomDecor
+              key={d.room.id}
+              roomId={d.room.id}
+              design={d.design}
+              frameCount={d.frameCount}
+              reducedMotion={reducedMotion}
+              centerpieceActive={nearId === d.room.id}
             />
           ))}
           {stations.map((s) => (

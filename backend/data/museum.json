@@ -12,7 +12,8 @@
       "name": "Santé",
       "color": "#F87171",
       "floor": "#2A1418",
-      "description": "Comment l'humanité a appris à réparer le vivant, de la molécule au pansement intelligent."
+      "description": "Comment l'humanité a appris à réparer le vivant, de la molécule au pansement intelligent.",
+      "intro": "Bienvenue dans le laboratoire de la salle Santé, là où l'humanité apprend à réparer le vivant. De l'ADN que l'on corrige aux nanorobots qui soignent de l'intérieur, chaque découverte est un espoir. Suivez la ligne lumineuse au sol : elle vous guide du plus ancien souvenir au plus lointain."
     },
     {
       "id": "espace",
@@ -62,14 +63,45 @@
       "alt": "Double hélice d'ADN lumineuse coupée par de petits ciseaux"
     },
     {
-      "id": "pansement-medecin",
+      "id": "vaccin-arnm",
       "room": "sante",
-      "name": "Le pansement-médecin",
-      "year": 2038,
+      "name": "Vaccin à ARN messager",
+      "year": 2020,
+      "future": false,
+      "story": "En moins d'un an, des scientifiques ont mis au point des vaccins qui donnent au corps la « recette » pour se défendre contre un virus.",
+      "impact": "Une nouvelle manière de créer des vaccins très rapidement.",
+      "image": "/images/inventions/2020-vaccin-arnm.webp",
+      "alt": "Flacon de vaccin entouré de brins d'ARN et de boucliers lumineux"
+    },
+    {
+      "id": "organe-imprime-3d",
+      "room": "sante",
+      "name": "Organe imprimé en 3D",
+      "year": 2028,
       "future": true,
-      "story": "Souvenir du futur : un simple pansement analyse la plaie, détecte une infection et libère le bon soin au bon moment. Dans les pays sans hôpital proche, il sauve des milliers de vies.",
+      "story": "Souvenir du futur : une imprimante dépose, couche après couche, les propres cellules d'un patient pour fabriquer un rein. Plus besoin d'attendre un donneur, et aucun risque de rejet.",
       "image": null,
-      "alt": "Pansement lumineux posé sur un bras, avec des capteurs qui brillent"
+      "alt": "Rein translucide en cours d'impression par une buse lumineuse"
+    },
+    {
+      "id": "vaccin-universel",
+      "room": "sante",
+      "name": "Vaccin universel contre la grippe",
+      "year": 2034,
+      "future": true,
+      "story": "Souvenir du futur : un seul vaccin protège contre toutes les grippes, même celles qui n'existent pas encore. Les épidémies saisonnières deviennent un souvenir.",
+      "image": null,
+      "alt": "Bouclier lumineux entourant un globe terrestre et des virus stylisés"
+    },
+    {
+      "id": "nanorobots-medicaux",
+      "room": "sante",
+      "name": "Nanorobots médicaux",
+      "year": 2041,
+      "future": true,
+      "story": "Souvenir du futur : des robots plus petits qu'une cellule voyagent dans le sang pour détruire des tumeurs et réparer des vaisseaux, sans aucune opération.",
+      "image": null,
+      "alt": "Minuscules robots lumineux circulant parmi des globules rouges"
     },
     {
       "id": "fusee-reutilisable",

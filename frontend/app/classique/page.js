@@ -67,22 +67,22 @@ export default function ClassiquePage() {
                 <span className={styles.roomBar} style={{ background: room.color }} aria-hidden="true" />
                 {room.name}
               </h2>
-              <p className={styles.roomDesc}>{room.description}</p>
+              <p className={styles.roomDesc}>{room.intro ?? room.description}</p>
               <ul className={styles.grid}>
                 {list.map((inv) => (
-                  <li key={inv.id}>
-                    <button type="button" className={`${styles.card} ${styles.cardRow}`} onClick={() => openInvention(inv.id)}>
-                      {/* decorative here: the button already names the invention; the popup gives the alt text */}
-                      <InventionImage invention={inv} size="thumb" decorative />
-                      <span className={styles.cardText}>
-                        <span className={styles.cardYear}>{inv.year}</span>
-                        <span className={styles.cardTitle}>{inv.name}</span>
-                        <span className={styles.cardMeta}>
-                          <RoomTag room={room} />
-                          {inv.future ? " · Souvenir du futur" : " · Réalisation réelle"}
-                        </span>
+                  <li key={inv.id} className={`${styles.card} ${styles.cardRow}`}>
+                    {/* the image keeps its alt text; the button below covers the whole card */}
+                    <InventionImage invention={inv} size="thumb" faded={!!inv.future && !inv.restored} />
+                    <span className={styles.cardText}>
+                      <span className={styles.cardYear}>{inv.year}</span>
+                      <button type="button" className={styles.cardButton} onClick={() => openInvention(inv.id)}>
+                        {inv.name}
+                      </button>
+                      <span className={styles.cardMeta}>
+                        <RoomTag room={room} />
+                        {inv.future ? " · Souvenir du futur" : " · Réalisation réelle"}
                       </span>
-                    </button>
+                    </span>
                   </li>
                 ))}
               </ul>

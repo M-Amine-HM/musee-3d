@@ -45,6 +45,22 @@ All room colours have ≥ 5.7:1 contrast on `--surface` (checked), so they can b
 Colours live in `backend/data/museum.json` (`color`, `floor`) so the classic view and
 the 3D scene stay in sync.
 
+### Room themes (3D only, `ROOM_DESIGNS` in `frontend/lib/layout.js`)
+A designed room overrides its floor, walls, lights and frame borders with its own theme.
+The room colour above stays for the HUD tag and the classic view.
+
+| Salle Santé (medical lab) | Hex |
+|---|---|
+| Floor tiles (dark navy) | #0A1426 |
+| Floor lines, DNA, circuits (teal) | #2DD4BF |
+| Wall panels | #101A2E |
+| Wall top strip, sign, room light (mint teal) | #5EEAD4 |
+| Frame borders (amber) | #F59E0B |
+| Light on frames (warm amber) | #FBBF24 |
+
+"Fading memories": future inventions not restored yet are dimmed (55 % opacity, grey tint) with
+light specks around the frame; the specks stay still under `prefers-reduced-motion`.
+
 ## 4. Typography
 - **Headings:** Space Grotesk (600/700). Tech look but still readable.
 - **Body / UI:** DM Sans (400/500/700).

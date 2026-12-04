@@ -60,6 +60,19 @@ class Walker:
         return False
 
 
+def through_door(w, cx, side, to_room):
+    """Walk through a room's doorway (x = cx, z = side*7), lined up on its centre first so the
+    robot's turning arc doesn't catch the door frame. Retries once after backing off."""
+    inside, outside = side * 10, 0
+    a, b = (outside, inside) if to_room else (inside, outside)
+    for _ in range(2):
+        w.go(cx, a, tol=0.4)
+        if w.go(cx, b):
+            return True
+        w.go(cx, a, tol=0.4, timeout=8)
+    return False
+
+
 def dialog_open(page):
     return page.evaluate("!!document.querySelector('dialog[open]')")
 
@@ -95,15 +108,19 @@ with sync_playwright() as p:
              ("energie", 0, 1, "Énergie", "La fusion nucléaire produit plus qu'elle ne consomme"),
              ("planete", 14, -1, "Planète", "L'Accord de Paris sur le climat"),
              ("quotidien", 14, 1, "Vie quotidienne", "Le vélo en libre-service à grande échelle")]
+    FIRST_IDS = {"sante": ["crispr"], "ia": ["ia-conversationnelle"], "espace": ["fusee-reutilisable"],
+                 "energie": ["fusion-gain"], "planete": ["accord-paris"], "quotidien": ["velo-libre-service"]}
     for rid, cx, side, label, first_inv in ROOMS:
         r1 = w.go(cx, 0)
-        r2 = w.go(cx, side * 12)
+        r2 = through_door(w, cx, side, True) and w.go(cx, side * 12)
         if not (r1 and r2):
             print("   go() timed out:", r1, r2, w.state())
         st = w.state()
         hud = page.locator("header").inner_text()
         check(f"[{rid}] walked into the room, HUD updated", st["room"] == rid and label in hud, f"room={st['room']} at x={st['x']:.1f} z={st['z']:.1f} camYaw={st['camYaw']:.2f}")
-        w.go(cx + side * 3.2, side * 18.8, tol=0.5)  # first (oldest) frame is on the left as seen from the room
+        tgt = page.evaluate("window.__museeTargets")  # dev-only: where to stand for each frame
+        first_id = next(k for k, v in tgt.items() if v["type"] == "invention" and k in FIRST_IDS[rid])
+        w.go(tgt[first_id]["x"], tgt[first_id]["z"], tol=0.5)
         page.wait_for_timeout(300)
         hint = page.locator("[role=status]").first.inner_text()
         check(f"[{rid}] hint near first frame", "Appuyez sur E" in hint and first_inv in hint, hint)
@@ -126,8 +143,9 @@ with sync_playwright() as p:
         check(f"[{rid}] Escape closes the popup", not dialog_open(page))
         # control is back: walk out of the room
         w.go(cx, side * 12)
-        ok = w.go(cx, 0)
-        check(f"[{rid}] control back after Escape (walked out)", ok and w.state()["room"] == "hall")
+        ok = through_door(w, cx, side, False)
+        st = w.state()
+        check(f"[{rid}] control back after Escape (walked out)", ok and st["room"] == "hall", f"at x={st['x']:.1f} z={st['z']:.1f} room={st['room']}")
 
     # Enter also opens
     STATIONS = [("roue-du-futur", -6, -3.4, "Roue du Futur", "e"),
@@ -192,7 +210,7 @@ with sync_playwright() as p:
     back = page.evaluate("document.activeElement?.innerText || ''")
     check("classique: Escape closes, focus back on the button", not dialog_open(page) and "CRISPR" in back, back[:40])
     n_buttons = page.locator("main button").count()
-    check("classique: 12 inventions + 4 stations as buttons", n_buttons == 16, str(n_buttons))
+    check("classique: 15 inventions + 4 stations as buttons", n_buttons == 19, str(n_buttons))
     page.screenshot(path=f"{OUT}/03-classique-popup.png")
 
     # ---------- home ----------
@@ -212,10 +230,12 @@ with sync_playwright() as p:
     rp.goto(BASE + "/musee", wait_until="load", timeout=120000)
     rp.get_by_role("button", name="Cliquez pour entrer").click()
     rp.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
+    rp.wait_for_timeout(1500)  # let the first (slow, software-rendered) frames pass
     a = rp.evaluate("window.__musee")
-    rp.keyboard.down("ArrowUp"); rp.wait_for_timeout(1000); rp.keyboard.up("ArrowUp")
+    rp.keyboard.down("ArrowUp"); rp.wait_for_timeout(1500); rp.keyboard.up("ArrowUp")
     b = rp.evaluate("window.__musee")
-    check("reduced motion: walking works", b["x"] - a["x"] > 2, f"dx={b['x'] - a['x']:.2f}")
+    # only checks that the character moves; the distance depends on the test machine's frame rate
+    check("reduced motion: walking works", b["x"] - a["x"] > 1, f"dx={b['x'] - a['x']:.2f}")
     ctx.close()
 
     check("no page errors", not errors, "; ".join(errors[:3]))

@@ -12,9 +12,10 @@ export function usePopup() {
   const [popup, setPopup] = useState(null); // { type: "invention" | "station", id } | null
   const openStation = useCallback((id) => setPopup({ type: "station", id }), []);
   const openInvention = useCallback((id) => setPopup({ type: "invention", id }), []);
+  const openRoom = useCallback((id) => setPopup({ type: "room", id }), []);
   const open = useCallback((target) => setPopup(target), []); // { type, id } from the 3D scene
   const close = useCallback(() => setPopup(null), []);
-  return { popup, open, openStation, openInvention, close };
+  return { popup, open, openStation, openInvention, openRoom, close };
 }
 
 export function RoomTag({ room }) {
@@ -55,6 +56,19 @@ export default function MuseumPopup({ popup, data, onClose }) {
     title = inv?.name ?? "Invention";
     media = inv ? <InventionImage key={inv.id} invention={inv} size="large" /> : null;
     body = inv ? <InventionContent invention={inv} room={byId(data.rooms, inv.room)} /> : <p>Invention introuvable.</p>;
+  } else if (popup?.type === "room") {
+    const room = byId(data.rooms, popup.id);
+    title = room ? `La salle ${room.name}` : "Salle";
+    body = room ? (
+      <div className={styles.content}>
+        <p className={styles.meta}>
+          <RoomTag room={room} />
+        </p>
+        <p>{room.intro ?? room.description}</p>
+      </div>
+    ) : (
+      <p>Salle introuvable.</p>
+    );
   } else if (popup?.type === "station") {
     const st = byId(data.stations, popup.id);
     title = stationTitle(st);

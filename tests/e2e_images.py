@@ -42,11 +42,24 @@ class Walker:
                 keys = {"ArrowUp"}
             elif abs(err) < 1.4:
                 keys = {"ArrowUp", turn}
+            elif abs(err) > 2.4:
+                keys = {"ArrowDown"}  # target behind: walk back toward the camera
             else:
                 keys = {turn}
             self.hold(keys)
             self.page.wait_for_timeout(50)
         self.hold(set())
+        return False
+
+    def reach(self, target_id, T, retreat):
+        """Walk to the spot in front of a target and check the hint picked it; retry once from `retreat`."""
+        for _ in range(2):
+            t = T[target_id]
+            self.go(t["x"], t["z"], tol=0.4)
+            self.page.wait_for_timeout(300)
+            if self.state()["near"] == target_id:
+                return True
+            self.go(*retreat, tol=0.5, timeout=10)
         return False
 
 
@@ -77,15 +90,16 @@ with sync_playwright() as p:
         page.goto(BASE + "/classique", wait_until="networkidle")
         page.wait_for_timeout(800)
         imgs = page.evaluate(IMGS % "main")
-        placeholders = page.locator("main button [aria-hidden=true]").filter(has_text="20").count()
+        placeholders = page.locator("main [role=img]").count()  # year placeholders (labelled by the alt text)
         if not blocked:
-            check("classique: CRISPR thumbnail loaded", len(imgs) == 1 and imgs[0]["ok"], str(imgs))
-            check("classique: thumbnail alt is empty inside the button (decorative)", imgs and imgs[0]["alt"] == "")
-            check("classique: 11 year placeholders for inventions without image", placeholders == 11, str(placeholders))
+            check("classique: CRISPR + ARNm thumbnails loaded", len(imgs) == 2 and all(i["ok"] for i in imgs), str(imgs))
+            check("classique: thumbnails carry their alt text", sorted(i["alt"][:12] for i in imgs) == ["Double hélic", "Flacon de va"], str([i["alt"] for i in imgs]))
+            check("classique: Santé intro shown", page.get_by_text("Bienvenue dans le laboratoire de la salle Santé").count() == 1)
+            check("classique: 13 year placeholders for inventions without image", placeholders == 13, str(placeholders))
             page.screenshot(path=f"{OUT}/classique-images.png", clip={"x": 0, "y": 560, "width": 1280, "height": 420})
         else:
             check(f"{tag}classique: no broken <img> left", all(i["ok"] for i in imgs), str(imgs))
-            check(f"{tag}classique: CRISPR falls back to placeholder (12 placeholders)", placeholders == 12, str(placeholders))
+            check(f"{tag}classique: CRISPR falls back to placeholder (14 placeholders)", placeholders == 14, str(placeholders))
         page.get_by_role("button", name="Les ciseaux génétiques CRISPR").click()
         page.wait_for_timeout(800)
         pimg = page.evaluate(IMGS % "dialog[open]")
@@ -97,11 +111,20 @@ with sync_playwright() as p:
             check(f"{tag}popup: placeholder with year, labelled by alt", not pimg and ph.count() == 1 and "2012" in ph.inner_text() and "Double hélice" in (ph.get_attribute("aria-label") or ""), str(pimg))
             page.screenshot(path=f"{OUT}/popup-fallback.png")
         page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+        if not blocked:
+            page.get_by_role("button", name="Vaccin à ARN messager").click()
+            page.wait_for_timeout(800)
+            pimg = page.evaluate(IMGS % "dialog[open]")
+            txt = page.locator("dialog[open]").inner_text()
+            check("popup ARNm: image, alt, story and impact", len(pimg) == 1 and pimg[0]["ok"] and pimg[0]["alt"].startswith("Flacon") and "Impact" in txt and "très rapidement" in txt, str(pimg))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(200)
         # a popup for an invention with image: null
-        page.get_by_role("button", name="Le pansement-médecin").click()
+        page.get_by_role("button", name="Nanorobots médicaux").click()
         page.wait_for_timeout(300)
         ph = page.locator("dialog[open] [role=img]")
-        check(f"{tag}popup without image: placeholder (2038)", ph.count() == 1 and "2038" in ph.inner_text())
+        check(f"{tag}popup without image: placeholder (2041)", ph.count() == 1 and "2041" in ph.inner_text())
         page.keyboard.press("Escape")
 
         # ---- 3D frame ----
@@ -109,12 +132,13 @@ with sync_playwright() as p:
         page.get_by_role("button", name="Cliquez pour entrer").click()
         page.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
         w = Walker(page)
+        page.wait_for_function("window.__museeTargets", timeout=30000)
+        T = page.evaluate("window.__museeTargets")
         w.go(-14, 0)
-        w.go(-14, -12)
-        w.go(-16.4, -16.5, tol=0.5)  # stand back a little, facing the CRISPR frame
+        w.go(-14, -9, tol=0.4)
+        w.reach("crispr", T, (-14, -10))
         page.wait_for_timeout(1500)
         page.screenshot(path=f"{OUT}/frame3d{'-fallback' if blocked else ''}.png")
-        w.go(-17.2, -18.8, tol=0.5)
         page.keyboard.press("e")
         page.wait_for_timeout(800)
         pimg = page.evaluate(IMGS % "dialog[open]")
@@ -123,6 +147,23 @@ with sync_playwright() as p:
         else:
             check(f"{tag}3D: frame falls back to placeholder (warning logged, scene alive)", len(warns) >= 1 and page.evaluate("!!window.__musee"), "; ".join(warns[:1]))
         page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+        if not blocked:
+            w.reach("vaccin-arnm", T, (-16.5, -13))
+            page.keyboard.press("e")
+            page.wait_for_timeout(800)
+            pimg = page.evaluate(IMGS % "dialog[open]")
+            check("3D: E on ARNm frame → popup with the image", len(pimg) == 1 and pimg[0]["ok"] and pimg[0]["alt"].startswith("Flacon"), str(pimg))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(300)
+            w.reach("sante", T, (-14, -10.5))
+            page.keyboard.press("e")
+            page.wait_for_timeout(500)
+            title = page.locator("dialog[open] h2").inner_text() if page.evaluate("!!document.querySelector('dialog[open]')") else ""
+            check("3D: E on the DNA case → 'La salle Santé' intro", title == "La salle Santé" and "laboratoire" in page.locator("dialog[open]").inner_text(), title)
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(300)
+            check("3D: Escape closes the room popup", not page.evaluate("!!document.querySelector('dialog[open]')"))
         # in the blocked pass, the 404 and the texture error caught by the frame are expected
         real_errors = [e for e in errors if "404" not in e and "Failed to load resource" not in e and not (blocked and "Could not load" in e)]
         check(f"{tag}no page errors (besides the simulated 404)", not real_errors, "; ".join(real_errors[:3]))

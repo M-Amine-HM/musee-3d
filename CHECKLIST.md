@@ -1,7 +1,7 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 40 / Total 46**
-Next step: drop the next invention images in `frontend/public/images/inventions/` + `npm run images`, and give each room 5 frame slots; then deploy.
+**Done 41 / Total 47**
+Next step: design the next room by adding its entry to `ROOM_DESIGNS` in `frontend/lib/layout.js` (5 frames each), drop more images + `npm run images`; then deploy.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
 
@@ -28,23 +28,24 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] HUD shows the current room (tested in all 6 rooms + hall)
 
 ## 3. Content
-- [x] 12 inventions as frames (name + year) on the walls
+- [x] 15 inventions as frames (name + year) on the walls
 - [x] 4 stations (wheel, arcade, robot, ticket desk) as 3D objects
 - [x] Hint "Appuyez sur E" near a frame/station
 - [x] E / Enter opens popup, movement paused (tested: 0 m moved while open)
 - [x] Escape closes popup, control comes back
 - [x] `onInteract({ type, id })` callback + `openStation(id)` / `StationContent`
 - [x] Home page (story + 3 buttons)
-- [~] Content › invention images: 1/30 (2012-crispr.webp)
+- [~] Content › invention images: 2/30 (2012-crispr.webp, 2020-vaccin-arnm.webp)
 - [x] `npm run images` (sharp): PNG/JPG → WebP 800×800, resizes big WebP, names `year-short-name` (tested)
 - [x] Images in popup (next/image + alt), 3D frame texture (useTexture), classic view thumbnails (tested)
 - [x] Fallback placeholder (dark, teal border, year) when `image` is null or fails to load (tested with the image blocked)
 - [x] Credits page `/credits` + footer links: "Illustrations générées par IA (Gemini)"
 - [!] 2D (KAPLAY) frame thumbnail: the 2D project is not in this repo, path needed
-- [ ] 5 frames per room for 30 inventions (layout has 3 slots per back wall)
+- [~] 5 frames per room for 30 inventions: Santé has 5 (via `ROOM_DESIGNS`), the 5 other rooms still use the 3-slot back wall
+- [x] Salle Santé design ✅ (lab floor with DNA/circuit lines, wall panels + teal strip, DNA sign, 5 amber frames in year order, glass case with rotating DNA → room intro popup, plants, bench, glowing path 1→5, teal/amber lights, "fading memories" on future frames, still under reduced motion; colliders on case/plants/bench; tested)
 
 ## 4. Accessibility
-- [x] `/classique`: rooms, inventions, 4 stations as buttons (16 buttons, skip link)
+- [x] `/classique`: rooms (with Santé intro), inventions with thumbnails, 4 stations as buttons (19 buttons, skip link)
 - [x] Modal: native `<dialog>` + aria-modal, focus moved inside, Escape, focus restored
 - [x] "Guide IA" button opens robot popup from every page (home, HUD, classique)
 - [x] `lang="fr"`, visible focus outlines, DESIGN.md contrast
