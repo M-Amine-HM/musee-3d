@@ -42,7 +42,7 @@ export function CapsuleCharacter() {
     <group>
       <mesh position={[0, 0.9, 0]}>
         <capsuleGeometry args={[0.35, 0.9, 6, 16]} />
-        <meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={0.25} roughness={0.4} />
+        <meshStandardMaterial color="#2bb3c9" emissive="#22d3ee" emissiveIntensity={0.06} roughness={0.6} metalness={0.1} />
       </mesh>
       {[-0.13, 0.13].map((x) => (
         <group key={x} position={[x, 1.35, 0.3]}>
