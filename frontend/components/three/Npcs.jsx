@@ -19,8 +19,7 @@ const PALETTES = [
   { jacket: "#6a5a7a", trousers: "#2a2d36", skin: "#c68b66", shoe: "#101216" },
 ];
 const STAND_DIST = 2.2; // metres in front of the painting
-const SPEED = 0.9;
-const PAUSE = 2.5;
+const PAUSE = 1.6;
 
 /** Spot in front of a frame, shifted along the wall so it does not hide the painting. */
 function spotFor(frame, shift = 0, dist = STAND_DIST) {
@@ -52,10 +51,11 @@ function Standing({ spot, palette, scale, phase, calm }) {
   );
 }
 
-function Walker({ a, b, palette, scale, offset }) {
+function Walker({ a, b, palette, scale, offset, speed = 1, pause = PAUSE, startAt = 0, cast = true }) {
   const root = useRef();
   const speedRef = useRef(0);
-  const st = useRef({ t: offset, leg: 0, yaw: a.yaw, x: a.x, z: a.z });
+  const SPEED = speed;
+  const st = useRef({ t: offset, leg: 0, yaw: a.yaw, x: a.x + (b.x - a.x) * startAt, z: a.z + (b.z - a.z) * startAt });
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.1);
     const s = st.current;
@@ -77,17 +77,17 @@ function Walker({ a, b, palette, scale, offset }) {
       moving = true;
     } else {
       s.leg = 1 - s.leg;
-      s.t = PAUSE;
+      s.t = pause;
       targetYaw = to.yaw;
     }
     s.yaw += Math.atan2(Math.sin(targetYaw - s.yaw), Math.cos(targetYaw - s.yaw)) * (1 - Math.exp(-5 * dt));
-    speedRef.current = moving ? SPEED * 2.4 : 0; // scaled so the swing looks like a slow walk
+    speedRef.current = moving ? SPEED * 3.4 : 0; // scaled so the swing reads as a real walk
     root.current.position.set(s.x, 0, s.z);
     root.current.rotation.y = s.yaw;
   });
   return (
     <group ref={root} position={[a.x, 0, a.z]} scale={scale}>
-      <Shadowed>
+      <Shadowed cast={cast}>
         <HumanoidCharacter speedRef={speedRef} palette={palette} />
       </Shadowed>
     </group>
@@ -116,8 +116,21 @@ export default function Npcs({ frames, reducedMotion = false, eco = false }) {
     const usedFrames = new Set(pairs.flat());
     const rest = frames.filter((f) => !usedFrames.has(f));
     const standFrames = [0, 3, 6, 9, 12].map((k) => rest[(k * 2 + 1) % Math.max(rest.length, 1)]).filter(Boolean);
+    const roomWalkers = pairs.flatMap(([A, B], i) => [
+      { a: spotFor(A, 0, 2.3), b: spotFor(B, 0, 2.3), i, speed: 1.0, startAt: 0, cast: i < 3 },
+      { a: spotFor(B, 0, 3.4), b: spotFor(A, 0, 3.4), i: i + 6, speed: 1.15, startAt: 0.15, cast: false },
+    ]);
+    // hall: long lanes between the stations and the middle doorway line, alternating directions
+    const lane = (z, x0, x1) => {
+      const yawF = Math.atan2(x1 - x0, 0), yawB = Math.atan2(x0 - x1, 0);
+      return { a: { x: x0, z, yaw: yawF }, b: { x: x1, z, yaw: yawB } };
+    };
+    const hall = [-2.6, -1.6, -0.5, 0.6, 1.7, 2.7].map((z, k) => {
+      const l = k % 2 ? lane(z, 18, -18) : lane(z, -18, 18);
+      return { ...l, i: k + 12, speed: 1.0 + (k % 3) * 0.12, startAt: (k * 0.17) % 1, pause: 0.6, cast: false };
+    });
     return {
-      walkers: pairs.slice(0, 4).map(([A, B], i) => ({ a: spotFor(A, 0, STAND_DIST + 0.2), b: spotFor(B, 0, STAND_DIST + 0.2), i })),
+      walkers: [...roomWalkers, ...hall],
       standers: standFrames.map((f, i) => ({ spot: spotFor(f, 1.1), i })),
     };
   }, [frames]);
@@ -132,11 +145,11 @@ export default function Npcs({ frames, reducedMotion = false, eco = false }) {
         <Standing key={`s${i}`} spot={spot} calm={calm} phase={i * 1.7} {...look(i + 4)} />
       ))}
       {showWalkers &&
-        walkers.map(({ a, b, i }) =>
+        walkers.map(({ a, b, i, ...walkProps }) =>
           calm ? (
             <Standing key={`w${i}`} spot={a} calm phase={0} {...look(i)} />
           ) : (
-            <Walker key={`w${i}`} a={a} b={b} offset={i * 1.3} {...look(i)} />
+            <Walker key={`w${i}`} a={a} b={b} offset={0} {...walkProps} {...look(i)} />
           ),
         )}
     </group>
