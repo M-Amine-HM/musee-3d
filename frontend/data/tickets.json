@@ -1,0 +1,765 @@
+{
+ "date": "2046-06-12",
+ "opening": "09:00",
+ "soldNotScanned": [
+  {
+   "id": "T-088",
+   "time": "13:20",
+   "room": "Espace",
+   "type": "Adulte",
+   "note": "vendu en billetterie, jamais passé au portique"
+  }
+ ],
+ "tickets": [
+  {
+   "id": "T-003",
+   "time": "07:42",
+   "room": "Énergie",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-001",
+   "time": "09:01",
+   "room": "Santé",
+   "type": "Famille"
+  },
+  {
+   "id": "T-002",
+   "time": "09:01",
+   "room": "Santé",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-004",
+   "time": "09:13",
+   "room": "Énergie",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-005",
+   "time": "09:16",
+   "room": "Vie quotidienne",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-006",
+   "time": "09:23",
+   "room": "IA & Numérique",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-007",
+   "time": "09:31",
+   "room": "Espace",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-008",
+   "time": "09:31",
+   "room": "Planète",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-009",
+   "time": "09:32",
+   "room": "Vie quotidienne",
+   "type": "Famille"
+  },
+  {
+   "id": "T-010",
+   "time": "09:35",
+   "room": "Planète",
+   "type": "Famille"
+  },
+  {
+   "id": "T-011",
+   "time": "09:40",
+   "room": "Vie quotidienne",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-012",
+   "time": "09:41",
+   "room": "Planète",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-013",
+   "time": "09:47",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-014",
+   "time": "09:54",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-015",
+   "time": "09:55",
+   "room": "Planète",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-016",
+   "time": "09:58",
+   "room": "Planète",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-017",
+   "time": "09:58",
+   "room": "IA & Numérique",
+   "type": "Famille"
+  },
+  {
+   "id": "T-018",
+   "time": "10:02",
+   "room": "Énergie",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-019",
+   "time": "10:06",
+   "room": "Énergie",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-020",
+   "time": "10:07",
+   "room": "Énergie",
+   "type": "Famille"
+  },
+  {
+   "id": "T-021",
+   "time": "10:10",
+   "room": "IA & Numérique",
+   "type": "Famille"
+  },
+  {
+   "id": "T-022",
+   "time": "10:10",
+   "room": "Énergie",
+   "type": "Famille"
+  },
+  {
+   "id": "T-023",
+   "time": "10:16",
+   "room": "Espace",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-024",
+   "time": "10:16",
+   "room": "Espace",
+   "type": "Famille"
+  },
+  {
+   "id": "T-025",
+   "time": "10:17",
+   "room": "Espace",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-026",
+   "time": "10:18",
+   "room": "Vie quotidienne",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-027",
+   "time": "10:27",
+   "room": "IA & Numérique",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-028",
+   "time": "10:35",
+   "room": "Planète",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-029",
+   "time": "10:43",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-030",
+   "time": "10:49",
+   "room": "Santé",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-031",
+   "time": "10:51",
+   "room": "Espace",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-032",
+   "time": "10:52",
+   "room": "Planète",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-033",
+   "time": "10:57",
+   "room": "IA & Numérique",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-034",
+   "time": "10:58",
+   "room": "Énergie",
+   "type": "Famille"
+  },
+  {
+   "id": "T-035",
+   "time": "11:03",
+   "room": "IA & Numérique",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-036",
+   "time": "11:15",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-037",
+   "time": "11:18",
+   "room": "Planète",
+   "type": "Famille"
+  },
+  {
+   "id": "T-038",
+   "time": "11:19",
+   "room": "Planète",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-039",
+   "time": "11:28",
+   "room": "Planète",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-040",
+   "time": "11:32",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-041",
+   "time": "11:35",
+   "room": "Vie quotidienne",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-042",
+   "time": "11:36",
+   "room": "Espace",
+   "type": "Famille"
+  },
+  {
+   "id": "T-043",
+   "time": "11:39",
+   "room": "Vie quotidienne",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-044",
+   "time": "11:52",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-045",
+   "time": "11:55",
+   "room": "Santé",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-046",
+   "time": "11:58",
+   "room": "Planète",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-047",
+   "time": "12:02",
+   "room": "Énergie",
+   "type": "Famille"
+  },
+  {
+   "id": "T-048",
+   "time": "12:07",
+   "room": "Espace",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-049",
+   "time": "12:08",
+   "room": "Espace",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-050",
+   "time": "12:09",
+   "room": "Espace",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-051",
+   "time": "12:14",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-052",
+   "time": "12:22",
+   "room": "Santé",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-053",
+   "time": "12:23",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-054",
+   "time": "12:28",
+   "room": "IA & Numérique",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-055",
+   "time": "12:31",
+   "room": "Espace",
+   "type": "Famille"
+  },
+  {
+   "id": "T-056",
+   "time": "12:51",
+   "room": "Énergie",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-057",
+   "time": "12:54",
+   "room": "IA & Numérique",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-057",
+   "time": "12:54",
+   "room": "IA & Numérique",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-058",
+   "time": "13:00",
+   "room": "Planète",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-059",
+   "time": "13:07",
+   "room": "Planète",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-060",
+   "time": "13:13",
+   "room": "Santé",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-061",
+   "time": "13:14",
+   "room": "IA & Numérique",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-062",
+   "time": "13:38",
+   "room": "Santé",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-063",
+   "time": "13:38",
+   "room": "Vie quotidienne",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-064",
+   "time": "13:41",
+   "room": "Espace",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-065",
+   "time": "13:43",
+   "room": "Vie quotidienne",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-066",
+   "time": "13:46",
+   "room": "Planète",
+   "type": "Famille"
+  },
+  {
+   "id": "T-067",
+   "time": "13:50",
+   "room": "Planète",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-068",
+   "time": "14:00",
+   "room": "Santé",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-069",
+   "time": "14:00",
+   "room": "Vie quotidienne",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-070",
+   "time": "14:02",
+   "room": "Planète",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-071",
+   "time": "14:02",
+   "room": "IA & Numérique",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-072",
+   "time": "14:08",
+   "room": "Santé",
+   "type": "Famille"
+  },
+  {
+   "id": "T-073",
+   "time": "14:08",
+   "room": "Énergie",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-074",
+   "time": "14:13",
+   "room": "Planète",
+   "type": "Famille"
+  },
+  {
+   "id": "T-075",
+   "time": "14:19",
+   "room": "Vie quotidienne",
+   "type": "Famille"
+  },
+  {
+   "id": "T-076",
+   "time": "14:21",
+   "room": "Énergie",
+   "type": "Famille"
+  },
+  {
+   "id": "T-077",
+   "time": "14:22",
+   "room": "Planète",
+   "type": "Famille"
+  },
+  {
+   "id": "T-078",
+   "time": "14:27",
+   "room": "Énergie",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-079",
+   "time": "14:27",
+   "room": "Planète",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-080",
+   "time": "14:36",
+   "room": "IA & Numérique",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-081",
+   "time": "14:37",
+   "room": "Santé",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-082",
+   "time": "14:39",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-083",
+   "time": "14:43",
+   "room": "Santé",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-084",
+   "time": "14:44",
+   "room": "Planète",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-085",
+   "time": "14:45",
+   "room": "Santé",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-086",
+   "time": "15:03",
+   "room": "Planète",
+   "type": "Famille"
+  },
+  {
+   "id": "T-087",
+   "time": "15:05",
+   "room": "Espace",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-089",
+   "time": "15:09",
+   "room": "Planète",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-090",
+   "time": "15:14",
+   "room": "Planète",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-091",
+   "time": "15:14",
+   "room": "Vie quotidienne",
+   "type": "Famille"
+  },
+  {
+   "id": "T-092",
+   "time": "15:17",
+   "room": "Vie quotidienne",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-093",
+   "time": "15:21",
+   "room": "IA & Numérique",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-094",
+   "time": "15:26",
+   "room": "Énergie",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-095",
+   "time": "15:26",
+   "room": "Énergie",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-096",
+   "time": "15:28",
+   "room": "Vie quotidienne",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-097",
+   "time": "15:29",
+   "room": "Vie quotidienne",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-098",
+   "time": "15:30",
+   "room": "Planète",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-099",
+   "time": "15:32",
+   "room": "Énergie",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-100",
+   "time": "15:33",
+   "room": "Planète",
+   "type": "Famille"
+  },
+  {
+   "id": "T-101",
+   "time": "15:38",
+   "room": "Vie quotidienne",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-102",
+   "time": "15:40",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-103",
+   "time": "15:41",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-104",
+   "time": "15:43",
+   "room": "Planète",
+   "type": "Famille"
+  },
+  {
+   "id": "T-105",
+   "time": "15:47",
+   "room": "Énergie",
+   "type": "Famille"
+  },
+  {
+   "id": "T-106",
+   "time": "15:49",
+   "room": "Espace",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-107",
+   "time": "15:53",
+   "room": "Espace",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-108",
+   "time": "15:55",
+   "room": "Vie quotidienne",
+   "type": "Famille"
+  },
+  {
+   "id": "T-109",
+   "time": "15:55",
+   "room": "IA & Numérique",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-110",
+   "time": "16:23",
+   "room": "IA & Numérique",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-111",
+   "time": "16:27",
+   "room": "Santé",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-112",
+   "time": "16:31",
+   "room": "Énergie",
+   "type": "Famille"
+  },
+  {
+   "id": "T-113",
+   "time": "16:34",
+   "room": "Santé",
+   "type": "Famille"
+  },
+  {
+   "id": "T-114",
+   "time": "16:50",
+   "room": "Planète",
+   "type": "Famille"
+  },
+  {
+   "id": "T-115",
+   "time": "16:51",
+   "room": "Santé",
+   "type": "Famille"
+  },
+  {
+   "id": "T-116",
+   "time": "16:56",
+   "room": "IA & Numérique",
+   "type": "Adulte"
+  },
+  {
+   "id": "T-117",
+   "time": "17:02",
+   "room": "Énergie",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-118",
+   "time": "17:02",
+   "room": "Espace",
+   "type": "Famille"
+  },
+  {
+   "id": "T-119",
+   "time": "17:10",
+   "room": "IA & Numérique",
+   "type": "Famille"
+  },
+  {
+   "id": "T-120",
+   "time": "17:21",
+   "room": "Santé",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-121",
+   "time": "17:27",
+   "room": "Vie quotidienne",
+   "type": "Famille"
+  },
+  {
+   "id": "T-122",
+   "time": "17:38",
+   "room": "Espace",
+   "type": "Réduit"
+  },
+  {
+   "id": "T-123",
+   "time": "17:42",
+   "room": "Espace",
+   "type": "Groupe"
+  },
+  {
+   "id": "T-124",
+   "time": "17:48",
+   "room": "Espace",
+   "type": "Famille"
+  },
+  {
+   "id": "T-125",
+   "time": "17:49",
+   "room": "Espace",
+   "type": "Groupe"
+  }
+ ]
+}

@@ -60,6 +60,15 @@ export default function Home() {
               Roue du Futur — Casino CGI
             </Link>
           </div>
+          <div className={`museum-skin plaque ${styles.visitors}`} {...rise(0.28)}>
+            <p>
+              <span className="cartel-label">Billetterie</span>
+              <strong>Visiteurs aujourd&apos;hui : 125</strong>
+            </p>
+            <Link href="/verification" className="btn btn-secondary btn-small">
+              <span aria-hidden="true">🔍</span> Vérifier ce chiffre
+            </Link>
+          </div>
           <p className={styles.note} {...rise(0.32)}>
             Visite 3D au clavier (ZQSD ou flèches). La vue classique présente tout le musée sans 3D, au clavier et
             avec un lecteur d&apos;écran.
@@ -98,6 +107,8 @@ export default function Home() {
       <footer className={styles.footer}>
         <nav aria-label="Liens du pied de page">
           <Link href="/accessibilite">Accessibilité</Link>
+          <span aria-hidden="true"> · </span>
+          <Link href="/verification">Vérification des données</Link>
           <span aria-hidden="true"> · </span>
           <Link href="/credits">Crédits</Link>
           <span aria-hidden="true"> · </span>

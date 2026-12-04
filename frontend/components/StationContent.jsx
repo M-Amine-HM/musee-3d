@@ -16,6 +16,7 @@ import styles from "./Content.module.css";
 import CasseSite from "./challenges/CasseSite";
 import Link from "next/link";
 import RoueDuFutur from "./challenges/RoueDuFutur";
+import DataDetective from "./DataDetective";
 
 function CasseSiteChallenge({ station }) {
   return (
@@ -36,7 +37,7 @@ const CHALLENGES = {
   "roue-du-futur": RoueDuFutur,
   // "briser-les-cadres": BriserLesCadres,
   "guide-ia": AiGuideAssistant,
-  // "visiteurs": Visiteurs,
+  visiteurs: DataDetective,
 };
 
 function Placeholder({ station, context, inventions }) {
