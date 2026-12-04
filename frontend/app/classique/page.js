@@ -81,6 +81,11 @@ export default function ClassiquePage() {
                     Défi {s.partner} — {s.challenge}
                   </span>
                 </button>
+                {s.id === "roue-du-futur" && (
+                  <Link href="/roue" className={`btn btn-secondary btn-small ${styles.direct}`}>
+                    Roue du Futur en pleine page
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

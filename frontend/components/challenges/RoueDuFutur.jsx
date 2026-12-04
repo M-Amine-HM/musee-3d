@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { Maximize2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import InventionImage from "../InventionImage";
 import { useReducedMotion } from "../../lib/useReducedMotion";
@@ -361,9 +362,10 @@ export default function RoueDuFutur({ station, standalone = false }) {
         </div>
         <nav className={styles.gameNav} aria-label="Navigation de la roulette">
           {!standalone
-            ? <Link href="/roue" className="btn btn-secondary btn-small">Plein écran</Link>
-            : <button type="button" className="btn btn-secondary btn-small" onClick={enterFullscreen}>Plein écran</button>}
-          <Link href="/musee" className="btn btn-secondary btn-small">Retour au musée</Link>
+            ? <Link href="/roue" className="btn btn-secondary btn-small"><Maximize2 size={16} aria-hidden="true" /> Plein écran</Link>
+            : <button type="button" className="btn btn-secondary btn-small" onClick={enterFullscreen}><Maximize2 size={16} aria-hidden="true" /> Plein écran</button>}
+          {/* the /roue page has its own "Retour au musée" in its header */}
+          {!standalone && <Link href="/musee" className="btn btn-secondary btn-small">Retour au musée</Link>}
         </nav>
       </header>
 
