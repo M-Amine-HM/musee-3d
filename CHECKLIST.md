@@ -1,7 +1,7 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 48 / Total 57**
-Next step: UI/UX update, Part 6 (onboarding), then 7 → 8.
+**Done 49 / Total 57**
+Next step: UI/UX update, Part 7 (classic view), then 8.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
 
@@ -74,6 +74,6 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] Part 3 — 3D atmosphere: room-colour lights + wall strips + floor path in every room, softer fog, fake spotlight beam per frame (no real lights), stronger glow when near, room title 2 s (instant under reduced motion), particles off under reduced motion
 - [x] Part 4 — HUD: room name in its colour, « Inventions découvertes : X / N » (N = inventions in the data, 27 today), lucide icon buttons Vue classique · Guide IA · Minimap · Son · Aide (aria-pressed, icon-only under 1100px with hidden labels), minimap (rooms + player dot and direction, hideable), controls help fades after 10 s, H / Aide toggles it, Maj = courir (tested)
 - [x] Part 5 — Invention popup: Radix Dialog + framer-motion (instant with reduced motion), image left / text right (stacked on mobile), year + room badges, sections L'histoire / L'impact / Le saviez-vous ? (hidden if empty), « Demander au Guide IA » (passes the invention as context), « Invention suivante », focus back to the opener; marks the invention discovered; station + room popups in the same style (tested)
-- [ ] Part 6 — Onboarding (3 tips, first visit)
+- [x] Part 6 — Onboarding: first visit shows 3 tips in the start card (Suivant / Passer / « Ne plus afficher »), finishing it or the box saves onboardingSeen; focus kept in the card, shown after loading, above the HUD on mobile
 - [ ] Part 7 — Classic view restyle + discovered check marks
 - [ ] Part 8 — Polish: ambient sound, discovery reward

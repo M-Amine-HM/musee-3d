@@ -146,7 +146,7 @@ with sync_playwright() as p:
 
         # ---- 3D frame ----
         page.goto(BASE + "/musee", wait_until="load", timeout=120000)
-        page.get_by_role("button", name="Cliquez pour entrer").click(timeout=120000)  # after the loading screen
+        page.get_by_role("button", name="Passer").click(timeout=120000)  # first visit: skip the onboarding
         page.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
         w = Walker(page)
         page.wait_for_function("window.__museeTargets", timeout=30000)

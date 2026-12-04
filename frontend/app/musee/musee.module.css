@@ -15,27 +15,6 @@
   place-items: center;
   padding: var(--space-4);
   background: rgb(5 8 18 / 0.6);
-  z-index: 3;
-}
-.card {
-  max-width: 520px;
-  padding: var(--space-6);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-}
-.card h2 {
-  font-size: 1.75rem;
-}
-.card p {
-  color: var(--text-muted);
-}
-.card strong {
-  color: var(--text);
-}
-.cardActions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
+  z-index: calc(var(--z-overlay) - 1); /* above the HUD, under the loading screen */
+  overflow-y: auto;
 }

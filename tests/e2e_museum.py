@@ -86,8 +86,25 @@ with sync_playwright() as p:
 
     # ---------- 3D museum ----------
     page.goto(BASE + "/musee", wait_until="load", timeout=120000)
-    page.get_by_role("button", name="Cliquez pour entrer").click(timeout=120000)  # after the loading screen
+    # first visit: onboarding, 3 tips (keyboard: Enter on "Suivant", which has the focus)
+    page.get_by_role("button", name="Suivant").wait_for(timeout=120000)  # after the loading screen
+    page.wait_for_timeout(600)
+    card = page.locator("[role=dialog][aria-modal=true]")
+    check("onboarding: tip 1/3 shown on the first visit, 'Suivant' focused",
+          "Astuce 1 / 3" in card.inner_text() and page.evaluate("document.activeElement.innerText") == "Suivant", card.inner_text()[:60])
+    check("onboarding: 'Passer' and 'Ne plus afficher' offered",
+          page.get_by_role("button", name="Passer").count() == 1 and page.get_by_label("Ne plus afficher").count() == 1)
+    page.screenshot(path=f"{OUT}/00-onboarding.png")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(200)
+    t2 = card.inner_text()
+    page.get_by_role("button", name="Suivant").click()
+    page.wait_for_timeout(200)
+    check("onboarding: Suivant → tips 2/3 then 3/3", "Astuce 2 / 3" in t2 and "Astuce 3 / 3" in card.inner_text() and "Guide IA" in card.inner_text())
+    page.get_by_role("button", name="Cliquez pour entrer").click()
     page.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
+    check("onboarding: finishing it is remembered (onboardingSeen)",
+          page.evaluate("JSON.parse(localStorage.getItem('musee-2046')||'{}').state?.settings?.onboardingSeen") is True)
     page.wait_for_timeout(1500)
     w = Walker(page)
     s0 = w.state()
@@ -229,7 +246,10 @@ with sync_playwright() as p:
     rp = ctx.new_page()
     rp.on("pageerror", lambda e: errors.append("[reduced] " + str(e)))
     rp.goto(BASE + "/musee", wait_until="load", timeout=120000)
-    rp.get_by_role("button", name="Cliquez pour entrer").click(timeout=120000)  # after the loading screen
+    rp.get_by_role("button", name="Passer").click(timeout=120000)  # first visit: skip the onboarding
+    rp.wait_for_timeout(300)
+    check("onboarding: 'Passer' enters without saving onboardingSeen",
+          rp.evaluate("JSON.parse(localStorage.getItem('musee-2046')||'{}').state?.settings?.onboardingSeen") is not True)
     rp.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
     rp.wait_for_timeout(1500)  # let the first (slow, software-rendered) frames pass
     a = rp.evaluate("window.__musee")

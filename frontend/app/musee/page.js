@@ -1,11 +1,11 @@
 "use client";
 // /musee — the 3D walking museum. The 3D scene is client-only; HUD and popups are HTML on top.
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useCallback, useState } from "react";
 import Hud from "../../components/Hud";
 import LoadingScreen from "../../components/LoadingScreen";
 import RoomTitle from "../../components/RoomTitle";
+import StartCard from "../../components/StartCard";
 import { useMuseumStore } from "../../lib/store";
 import { useMuseum } from "../../lib/api";
 import { useReducedMotion } from "../../lib/useReducedMotion";
@@ -50,27 +50,12 @@ export default function MuseePage() {
 
       <LoadingScreen sceneReady={sceneReady} />
 
-      {!started && (
+      {/* after the loading screen, so the focused button is never hidden under it */}
+      {!started && sceneReady && (
         <div className={styles.overlay}>
-          <div className={styles.card}>
-            <h2>Bienvenue en 2046</h2>
-            <p>
-              Marchez dans le musée avec les <strong>flèches</strong> ou <strong>ZQSD / WASD</strong>. Approchez-vous
-              d&apos;un tableau ou d&apos;une borne et appuyez sur <strong>E</strong> (ou Entrée) pour le découvrir.{" "}
-              <strong>Échap</strong> ferme les fenêtres.
-            </p>
-            <div className={styles.cardActions}>
-              <button type="button" className="btn btn-primary" autoFocus onClick={() => setStarted(true)}>
-                Cliquez pour entrer
-              </button>
-              <Link href="/classique" className="btn btn-secondary">
-                Vue classique sans 3D
-              </Link>
-            </div>
-          </div>
+          <StartCard onStart={() => setStarted(true)} />
         </div>
       )}
-
     </main>
   );
 }
