@@ -40,8 +40,8 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, onNea
       aria-label="Vue 3D du musée. Utilisez la vue classique pour une version sans 3D."
     >
       <color attach="background" args={["#0b1020"]} />
-      <fog attach="fog" args={["#0b1020", 22, 55]} />
-      <ambientLight intensity={0.55} />
+      <fog attach="fog" args={["#0b1020", 30, 75]} />
+      <ambientLight intensity={0.8} />
       <hemisphereLight args={["#a5c8ff", "#0b1020", 0.6]} />
       <Suspense fallback={null}>
         <Physics gravity={[0, -9.81, 0]}>

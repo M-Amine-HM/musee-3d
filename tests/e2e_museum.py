@@ -1,0 +1,226 @@
+"""End-to-end test of the 3D museum with real key presses.
+Run both apps (npm run dev), then: pip install playwright && playwright install chromium
+  python tests/e2e_museum.py screenshots
+Needs the dev server (uses the dev-only window.__musee handle)."""
+import math
+import sys
+import time
+from playwright.sync_api import sync_playwright
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "screenshots"
+import os; os.makedirs(OUT, exist_ok=True)
+BASE = "http://localhost:3001"
+ARGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+results = []
+sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+
+def check(name, ok, info=""):
+    results.append((name, bool(ok), info))
+    print(("PASS " if ok else "FAIL ") + name + (f"  ({info})" if info else ""), flush=True)
+
+
+class Walker:
+    def __init__(self, page):
+        self.page = page
+        self.held = set()
+
+    def hold(self, keys):
+        for k in self.held - keys:
+            self.page.keyboard.up(k)
+        for k in keys - self.held:
+            self.page.keyboard.down(k)
+        self.held = set(keys)
+
+    def state(self):
+        return self.page.evaluate("window.__musee")
+
+    def go(self, tx, tz, tol=0.7, timeout=30):
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            s = self.state()
+            dx, dz = tx - s["x"], tz - s["z"]
+            if math.hypot(dx, dz) < tol:
+                self.hold(set())
+                self.page.wait_for_timeout(250)
+                return True
+            err = math.atan2(math.sin(math.atan2(dx, dz) - s["camYaw"]), math.cos(math.atan2(dx, dz) - s["camYaw"]))
+            turn = "ArrowLeft" if err > 0 else "ArrowRight"
+            if abs(err) < 0.3:
+                keys = {"ArrowUp"}
+            elif abs(err) < 1.4:
+                keys = {"ArrowUp", turn}
+            elif abs(err) > 2.4:
+                keys = {"ArrowDown"}  # target behind: walk back toward the camera
+            else:
+                keys = {turn}
+            self.hold(keys)
+            self.page.wait_for_timeout(50)
+        self.hold(set())
+        return False
+
+
+def dialog_open(page):
+    return page.evaluate("!!document.querySelector('dialog[open]')")
+
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(args=ARGS)
+    page = browser.new_page(viewport={"width": 1280, "height": 760})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: m.type == "error" and errors.append(m.text[:200]))
+
+    # ---------- 3D museum ----------
+    page.goto(BASE + "/musee", wait_until="load", timeout=120000)
+    page.get_by_role("button", name="Cliquez pour entrer").click()
+    page.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
+    page.wait_for_timeout(1500)
+    w = Walker(page)
+    s0 = w.state()
+    check("spawn in hall, standing on the floor", s0["room"] == "hall" and 0.7 < s0["y"] < 0.9, f"y={s0['y']:.2f}")
+    check("HUD shows Hall d'entrée", "Hall d'entrée" in page.locator("header").inner_text())
+    page.screenshot(path=f"{OUT}/01-hall.png")
+
+    # wall collision: walk into the west entrance wall (x = -21)
+    w.go(-15, 0)
+    w.hold({"ArrowLeft"}); page.wait_for_timeout(1500); w.hold(set())  # turn to face -z… then walk west
+    ok = w.go(-25, 0, timeout=6)  # impossible target behind the wall
+    sx = w.state()["x"]
+    check("west wall blocks the character", not ok and sx > -21, f"x={sx:.2f}")
+
+    ROOMS = [("sante", -14, -1, "Santé", "Les ciseaux génétiques CRISPR"),
+             ("ia", -14, 1, "IA & Numérique", "L'IA conversationnelle pour tous"),
+             ("espace", 0, -1, "Espace", "La fusée réutilisable"),
+             ("energie", 0, 1, "Énergie", "La fusion nucléaire produit plus qu'elle ne consomme"),
+             ("planete", 14, -1, "Planète", "L'Accord de Paris sur le climat"),
+             ("quotidien", 14, 1, "Vie quotidienne", "Le vélo en libre-service à grande échelle")]
+    for rid, cx, side, label, first_inv in ROOMS:
+        r1 = w.go(cx, 0)
+        r2 = w.go(cx, side * 12)
+        if not (r1 and r2):
+            print("   go() timed out:", r1, r2, w.state())
+        st = w.state()
+        hud = page.locator("header").inner_text()
+        check(f"[{rid}] walked into the room, HUD updated", st["room"] == rid and label in hud, f"room={st['room']} at x={st['x']:.1f} z={st['z']:.1f} camYaw={st['camYaw']:.2f}")
+        w.go(cx + side * 3.2, side * 18.8, tol=0.5)  # first (oldest) frame is on the left as seen from the room
+        page.wait_for_timeout(300)
+        hint = page.locator("[role=status]").first.inner_text()
+        check(f"[{rid}] hint near first frame", "Appuyez sur E" in hint and first_inv in hint, hint)
+        page.screenshot(path=f"{OUT}/room-{rid}.png")
+        page.keyboard.press("e")
+        page.wait_for_timeout(300)
+        title = page.locator("dialog[open] h2").inner_text() if dialog_open(page) else ""
+        check(f"[{rid}] E opens the frame popup", title == first_inv, title)
+        if rid == "sante":
+            page.screenshot(path=f"{OUT}/popup-frame.png")
+            before = w.state()
+            page.keyboard.down("ArrowDown"); page.wait_for_timeout(600); page.keyboard.up("ArrowDown")
+            after = w.state()
+            moved = math.hypot(after["x"] - before["x"], after["z"] - before["z"])
+            check("movement paused while popup is open", moved < 0.05, f"moved {moved:.3f}")
+            focused = page.evaluate("document.activeElement?.textContent")
+            check("focus moved inside popup (Fermer)", "Fermer" in (focused or ""), focused)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(300)
+        check(f"[{rid}] Escape closes the popup", not dialog_open(page))
+        # control is back: walk out of the room
+        w.go(cx, side * 12)
+        ok = w.go(cx, 0)
+        check(f"[{rid}] control back after Escape (walked out)", ok and w.state()["room"] == "hall")
+
+    # Enter also opens
+    STATIONS = [("roue-du-futur", -6, -3.4, "Roue du Futur", "e"),
+                ("briser-les-cadres", 6, -3.4, "Briser les cadres", "Enter"),
+                ("guide-ia", -17, 2.6, "Guide IA", "e"),
+                ("visiteurs", -17, -2.8, "Visiteurs aujourd'hui : 125", "Enter")]
+    for sid, x, z, name, key in STATIONS:
+        w.go(x, z, tol=0.5)
+        page.wait_for_timeout(300)
+        near = w.state()["near"]
+        check(f"[{sid}] near station", near == sid, f"near={near}")
+        page.keyboard.press(key)
+        page.wait_for_timeout(300)
+        txt = page.locator("dialog[open]").inner_text() if dialog_open(page) else ""
+        check(f"[{sid}] {key} opens placeholder popup", name in txt and "Bientôt disponible" in txt, txt[:60].replace("\n", " | "))
+        if sid == "roue-du-futur":
+            page.screenshot(path=f"{OUT}/popup-station.png")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(250)
+        check(f"[{sid}] Escape closes", not dialog_open(page))
+        w.go(x, 0 if abs(z) > 1 else z)
+    page.screenshot(path=f"{OUT}/02-stations.png")
+
+    # HUD Guide IA button
+    page.get_by_role("button", name="Guide IA").click()
+    page.wait_for_timeout(300)
+    check("HUD 'Guide IA' opens robot popup", dialog_open(page) and "Guide IA" in page.locator("dialog[open] h2").inner_text())
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(250)
+    focus = page.evaluate("document.activeElement?.textContent")
+    check("focus restored to Guide IA button", "Guide IA" in (focus or ""), focus)
+
+    # ---------- classic view, keyboard only ----------
+    page.goto(BASE + "/classique", wait_until="load")
+    page.wait_for_timeout(800)
+    order = []
+    for _ in range(9):
+        page.keyboard.press("Tab")
+        order.append(page.evaluate("document.activeElement?.innerText?.replace(/\\n/g,' ').slice(0,40)"))
+    print("tab order:", order)
+    check("classique: skip link is first", order[0] == "Aller au contenu", order[0])
+    # Tab until the first invention button
+    target = None
+    for _ in range(25):
+        t = page.evaluate("document.activeElement?.innerText || ''")
+        if "CRISPR" in t:
+            target = t
+            break
+        page.keyboard.press("Tab")
+    check("classique: invention reachable by Tab", target is not None)
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(300)
+    check("classique: Enter opens popup", dialog_open(page) and "CRISPR" in page.locator("dialog[open] h2").inner_text())
+    trapped = True
+    for _ in range(4):
+        page.keyboard.press("Tab")
+        inside = page.evaluate("!!document.activeElement?.closest('dialog[open]') || document.activeElement === document.body")
+        trapped = trapped and inside
+    check("classique: focus stays in popup on Tab", trapped)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(250)
+    back = page.evaluate("document.activeElement?.innerText || ''")
+    check("classique: Escape closes, focus back on the button", not dialog_open(page) and "CRISPR" in back, back[:40])
+    n_buttons = page.locator("main button").count()
+    check("classique: 12 inventions + 4 stations as buttons", n_buttons == 16, str(n_buttons))
+    page.screenshot(path=f"{OUT}/03-classique-popup.png")
+
+    # ---------- home ----------
+    page.goto(BASE + "/", wait_until="load")
+    check("home: lang=fr", page.evaluate("document.documentElement.lang") == "fr")
+    for label in ["Entrer dans le musée", "Vue classique", "Guide IA"]:
+        check(f"home: '{label}' present", page.get_by_role("link", name=label).count() + page.get_by_role("button", name=label).count() == 1)
+    page.get_by_role("button", name="Guide IA").click()
+    page.wait_for_timeout(300)
+    check("home: Guide IA popup", dialog_open(page))
+    page.keyboard.press("Escape")
+
+    # ---------- reduced motion ----------
+    ctx = browser.new_context(viewport={"width": 1280, "height": 760}, reduced_motion="reduce")
+    rp = ctx.new_page()
+    rp.on("pageerror", lambda e: errors.append("[reduced] " + str(e)))
+    rp.goto(BASE + "/musee", wait_until="load", timeout=120000)
+    rp.get_by_role("button", name="Cliquez pour entrer").click()
+    rp.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
+    a = rp.evaluate("window.__musee")
+    rp.keyboard.down("ArrowUp"); rp.wait_for_timeout(1000); rp.keyboard.up("ArrowUp")
+    b = rp.evaluate("window.__musee")
+    check("reduced motion: walking works", b["x"] - a["x"] > 2, f"dx={b['x'] - a['x']:.2f}")
+    ctx.close()
+
+    check("no page errors", not errors, "; ".join(errors[:3]))
+    browser.close()
+
+failed = [r for r in results if not r[1]]
+print(f"\n{len(results) - len(failed)}/{len(results)} passed")
+sys.exit(1 if failed else 0)

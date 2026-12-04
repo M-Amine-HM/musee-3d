@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { INTERACT_RADIUS, roomAt } from "../../lib/layout";
 
 const SPEED = 4.2; // m/s
-const CAM_DISTANCE = 5.2; // behind the character
+const CAM_DISTANCE = 4.6; // behind the character
 const CAM_HEIGHT = 3.0; // above the ground
 const LOOK_HEIGHT = 1.3; // the camera looks at the character's head height
 const FEET = 0.8; // capsule half-height 0.45 + radius 0.35: body centre → feet
@@ -190,6 +190,11 @@ export default function Player({
     if (best?.id !== near.current?.id) {
       near.current = best;
       live.current.onNear?.(best);
+    }
+
+    // dev only: lets the browser tests read where the visitor is
+    if (process.env.NODE_ENV !== "production") {
+      window.__musee = { x: p.x, y: p.y, z: p.z, facing: facing.current, camYaw: camYaw.current, room: room.current, near: near.current?.id ?? null };
     }
 
     // 4. current room for the HUD

@@ -31,7 +31,7 @@ export const ROOM_CELLS = {
 };
 
 // Where the visitor appears: inside the entrance (west end of the hall), facing east (+x).
-export const SPAWN = { x: -18, z: 0, facing: Math.PI / 2 };
+export const SPAWN = { x: -15, z: 0, facing: Math.PI / 2 };
 export const ENTRANCE = { x: -HALF, z: 0 };
 
 /** Which room contains the point (x, z). */
@@ -96,7 +96,8 @@ export function framePlacements(roomId, count) {
   const c = ROOM_CELLS[roomId];
   const spread = count <= 1 ? [0] : count === 2 ? [-3.2, 3.2] : [-4.6, 0, 4.6];
   const z = c.side * (INNER - 0.06);
-  return spread.slice(0, count).map((dx) => ({
+  // south walls are seen from the other side: flip the order so years read left → right
+  return spread.slice(0, count).map((d) => c.side * -d).map((dx) => ({
     position: [c.x + dx, 1.9, z],
     rotationY: c.side < 0 ? 0 : Math.PI,
     interact: { x: c.x + dx, z: z - c.side * 1.6 },
