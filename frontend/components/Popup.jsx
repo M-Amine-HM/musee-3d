@@ -1,22 +1,12 @@
 "use client";
-// One popup for the whole site: an invention or a station.
-// Pages call usePopup() and get openStation(id) / openInvention(id) / close().
-import { useCallback, useState } from "react";
+// One popup for the whole site (an invention, a station or a room), mounted once by <Providers>.
+// Anything can open it through the store: openInvention(id), openStation(id), showPopup({ type, id }).
+import { useMuseumStore } from "../lib/store";
 import Modal from "./Modal";
 import StationContent, { stationTitle } from "./StationContent";
-import { byId } from "../lib/api";
+import { byId, useMuseum } from "../lib/api";
 import InventionImage from "./InventionImage";
 import styles from "./Content.module.css";
-
-export function usePopup() {
-  const [popup, setPopup] = useState(null); // { type: "invention" | "station", id } | null
-  const openStation = useCallback((id) => setPopup({ type: "station", id }), []);
-  const openInvention = useCallback((id) => setPopup({ type: "invention", id }), []);
-  const openRoom = useCallback((id) => setPopup({ type: "room", id }), []);
-  const open = useCallback((target) => setPopup(target), []); // { type, id } from the 3D scene
-  const close = useCallback(() => setPopup(null), []);
-  return { popup, open, openStation, openInvention, openRoom, close };
-}
 
 export function RoomTag({ room }) {
   if (!room) return null;
@@ -47,7 +37,10 @@ export function InventionContent({ invention, room }) {
   );
 }
 
-export default function MuseumPopup({ popup, data, onClose }) {
+export default function PopupHost() {
+  const data = useMuseum();
+  const popup = useMuseumStore((s) => s.openPopup);
+  const onClose = useMuseumStore((s) => s.closePopup);
   let title = "";
   let body = null;
   let media = null;

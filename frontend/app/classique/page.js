@@ -1,14 +1,14 @@
 "use client";
 // /classique — accessible list view: every room, invention and station, no 3D.
 import Link from "next/link";
-import MuseumPopup, { RoomTag, usePopup } from "../../components/Popup";
+import { RoomTag } from "../../components/Popup";
+import { openInvention, openStation } from "../../lib/store";
 import { useMuseum } from "../../lib/api";
 import InventionImage from "../../components/InventionImage";
 import styles from "./classique.module.css";
 
 export default function ClassiquePage() {
   const data = useMuseum();
-  const { popup, openInvention, openStation, close } = usePopup();
   const rooms = data.rooms.filter((r) => r.id !== "hall");
   const hall = data.rooms.find((r) => r.id === "hall");
 
@@ -95,7 +95,6 @@ export default function ClassiquePage() {
         <Link href="/credits">Crédits</Link> · Illustrations générées par IA (Gemini)
       </footer>
 
-      <MuseumPopup popup={popup} data={data} onClose={close} />
     </>
   );
 }

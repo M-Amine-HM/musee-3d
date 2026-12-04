@@ -1,7 +1,7 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 41 / Total 47**
-Next step: design the next room by adding its entry to `ROOM_DESIGNS` in `frontend/lib/layout.js` (5 frames each), drop more images + `npm run images`; then deploy.
+**Done 44 / Total 57**
+Next step: UI/UX update, Part 2 (loading screen), then 5 → 4 → 3 → 6 → 7 → 8.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
 
@@ -65,3 +65,15 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] README: run, controls, add rooms/inventions, swap .glb, plug a challenge, deploy
 - [ ] Deploy (later)
 - [ ] Submissions (later)
+
+## 7. Design / UI-UX
+- [x] DESIGN.md + `globals.css` tokens: room colours (teal, violet, green, blue, amber, pink), radius, shadows, durations; same colours in `lib/theme.js` for 3D
+- [x] Shared state `lib/store.js` (zustand): current room, discovered inventions, open popup, settings; progress + settings saved in localStorage
+- [x] Part 1 — Home: hero + story, 2006 → 2046 timeline background (still with reduced motion), 3 buttons, Guide IA block, footer (Accessibilité · Crédits · Copilote) (tested, keyboard + mobile)
+- [ ] Part 2 — Loading screen with progress bar
+- [ ] Part 3 — 3D atmosphere (room lights, fog, floor strips, frame lights, room title)
+- [ ] Part 4 — HUD (counter, minimap, sound, help, icons)
+- [ ] Part 5 — Invention popup (Radix + framer-motion, sections, next, ask the Guide)
+- [ ] Part 6 — Onboarding (3 tips, first visit)
+- [ ] Part 7 — Classic view restyle + discovered check marks
+- [ ] Part 8 — Polish: ambient sound, discovery reward

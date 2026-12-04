@@ -86,7 +86,7 @@ with sync_playwright() as p:
 
     # ---------- 3D museum ----------
     page.goto(BASE + "/musee", wait_until="load", timeout=120000)
-    page.get_by_role("button", name="Cliquez pour entrer").click()
+    page.get_by_role("button", name="Cliquez pour entrer").click(timeout=120000)  # after the loading screen
     page.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
     page.wait_for_timeout(1500)
     w = Walker(page)
@@ -217,8 +217,9 @@ with sync_playwright() as p:
     page.goto(BASE + "/", wait_until="load")
     check("home: lang=fr", page.evaluate("document.documentElement.lang") == "fr")
     for label in ["Entrer dans le musée", "Vue classique", "Guide IA"]:
-        check(f"home: '{label}' present", page.get_by_role("link", name=label).count() + page.get_by_role("button", name=label).count() == 1)
-    page.get_by_role("button", name="Guide IA").click()
+        check(f"home: '{label}' present", page.get_by_role("link", name=label, exact=True).count() + page.get_by_role("button", name=label, exact=True).count() == 1)
+    check("home: Guide IA block visible", page.get_by_role("heading", name="Votre copilote : le Guide IA").is_visible() and page.get_by_role("button", name="Parler au Guide IA").is_visible())
+    page.get_by_role("button", name="Guide IA", exact=True).click()
     page.wait_for_timeout(300)
     check("home: Guide IA popup", dialog_open(page))
     page.keyboard.press("Escape")
@@ -228,7 +229,7 @@ with sync_playwright() as p:
     rp = ctx.new_page()
     rp.on("pageerror", lambda e: errors.append("[reduced] " + str(e)))
     rp.goto(BASE + "/musee", wait_until="load", timeout=120000)
-    rp.get_by_role("button", name="Cliquez pour entrer").click()
+    rp.get_by_role("button", name="Cliquez pour entrer").click(timeout=120000)  # after the loading screen
     rp.wait_for_function("window.__musee && window.__musee.room", timeout=60000)
     rp.wait_for_timeout(1500)  # let the first (slow, software-rendered) frames pass
     a = rp.evaluate("window.__musee")

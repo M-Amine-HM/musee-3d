@@ -1,6 +1,6 @@
 "use client";
 // Fetch helpers for the Express API, with a local copy of the data as fallback.
-import { useEffect, useState } from "react";
+import { useMuseumStore } from "./store";
 import localData from "./museum-data.json"; // copy of backend/data/museum.json (npm run sync-data)
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001").replace(/\/$/, "");
@@ -33,19 +33,11 @@ export async function fetchMuseum() {
 }
 
 /**
- * React hook: renders the local data at once (no blank screen),
- * then swaps in the API data. `offline` is true if the API could not be reached.
+ * React hook: the museum data. It starts with the local copy (no blank screen);
+ * <Providers> swaps in the API data. `offline` is true if the API could not be reached.
  */
 export function useMuseum() {
-  const [state, setState] = useState({ ...localData, offline: false, loading: true });
-  useEffect(() => {
-    let alive = true;
-    fetchMuseum().then((data) => alive && setState({ ...data, loading: false }));
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return state;
+  return useMuseumStore((s) => s.data);
 }
 
 /** Small lookup helpers. */

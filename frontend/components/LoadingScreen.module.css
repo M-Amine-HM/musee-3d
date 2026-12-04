@@ -1,0 +1,38 @@
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+  background:
+    radial-gradient(ellipse 50% 40% at 50% 45%, rgb(34 211 238 / 0.12), transparent 70%),
+    var(--bg);
+}
+.box {
+  width: min(420px, 100%);
+  text-align: center;
+}
+.title {
+  margin: 0 0 var(--space-5);
+  font: 700 clamp(1.25rem, 3vw, 1.625rem) / 1.3 var(--font-heading);
+  color: var(--text);
+}
+.track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--room-espace));
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease);
+}
+.value {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}

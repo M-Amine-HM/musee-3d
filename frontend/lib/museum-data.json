@@ -3,51 +3,51 @@
     {
       "id": "hall",
       "name": "Hall d'entrée",
-      "color": "#22D3EE",
+      "color": "#22d3ee",
       "floor": "#0F1A2A",
       "description": "Le point de départ de la visite. La billetterie, le robot Guide IA, la Roue du Futur et la borne d'arcade vous attendent ici."
     },
     {
       "id": "sante",
       "name": "Santé",
-      "color": "#F87171",
-      "floor": "#2A1418",
+      "color": "#2dd4bf",
+      "floor": "#0a1426",
       "description": "Comment l'humanité a appris à réparer le vivant, de la molécule au pansement intelligent.",
       "intro": "Bienvenue dans le laboratoire de la salle Santé, là où l'humanité apprend à réparer le vivant. De l'ADN que l'on corrige aux nanorobots qui soignent de l'intérieur, chaque découverte est un espoir. Suivez la ligne lumineuse au sol : elle vous guide du plus ancien souvenir au plus lointain."
     },
     {
       "id": "espace",
       "name": "Espace",
-      "color": "#818CF8",
-      "floor": "#171A33",
+      "color": "#a78bfa",
+      "floor": "#1a1633",
       "description": "Des fusées qui reviennent se poser aux premiers habitants de la Lune."
     },
     {
       "id": "planete",
       "name": "Planète",
-      "color": "#4ADE80",
+      "color": "#4ade80",
       "floor": "#10241A",
       "description": "Les accords, les idées et les machines qui ont aidé la Terre à respirer."
     },
     {
       "id": "ia",
       "name": "IA & Numérique",
-      "color": "#C084FC",
-      "floor": "#21163A",
+      "color": "#60a5fa",
+      "floor": "#111c33",
       "description": "Des premiers assistants conversationnels aux traducteurs qui abolissent les frontières."
     },
     {
       "id": "energie",
       "name": "Énergie",
-      "color": "#FACC15",
+      "color": "#fbbf24",
       "floor": "#2A2410",
       "description": "Produire plus propre : de la fusion en laboratoire aux routes qui rechargent les voitures."
     },
     {
       "id": "quotidien",
       "name": "Vie quotidienne",
-      "color": "#FB923C",
-      "floor": "#2A1A10",
+      "color": "#f472b6",
+      "floor": "#2a1424",
       "description": "Les inventions qui ont changé nos rues, nos maisons et nos gestes de tous les jours."
     }
   ],

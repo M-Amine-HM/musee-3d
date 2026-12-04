@@ -8,14 +8,6 @@
   position: absolute;
   inset: 0;
 }
-.loading {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  color: var(--text-muted);
-}
 .overlay {
   position: absolute;
   inset: 0;

@@ -1,18 +1,12 @@
 "use client";
-// "Guide IA" button that opens the robot's popup on any page that has no other popup state.
-import MuseumPopup, { usePopup } from "./Popup";
-import { useMuseum } from "../lib/api";
+// "Guide IA" button: opens the copilot (the guide-ia station) from any page.
+import { Bot } from "lucide-react";
+import { openGuide } from "../lib/store";
 
-export default function GuideButton({ className = "btn btn-secondary", data: given }) {
-  const own = useMuseum();
-  const data = given || own;
-  const { popup, openStation, close } = usePopup();
+export default function GuideButton({ className = "btn btn-secondary", context, children = "Guide IA" }) {
   return (
-    <>
-      <button type="button" className={className} onClick={() => openStation("guide-ia")}>
-        <span aria-hidden="true">🤖</span> Guide IA
-      </button>
-      <MuseumPopup popup={popup} data={data} onClose={close} />
-    </>
+    <button type="button" className={className} onClick={() => openGuide(context)}>
+      <Bot size={20} aria-hidden="true" /> {children}
+    </button>
   );
 }

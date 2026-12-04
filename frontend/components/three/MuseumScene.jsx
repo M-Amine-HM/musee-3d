@@ -54,7 +54,15 @@ function useExhibits(data) {
   }, [data]);
 }
 
-export default function MuseumScene({ data, paused, reducedMotion, nearId, onNear, onRoom, onInteract }) {
+/** Rendered inside the main Suspense: runs once everything above it has loaded (fonts, physics). */
+function Ready({ onReady }) {
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
+  return null;
+}
+
+export default function MuseumScene({ data, paused, reducedMotion, nearId, onNear, onRoom, onInteract, onReady }) {
   const { frames, stations, designs, interactables } = useExhibits(data);
   // dev only: lets the browser tests walk to any frame / station by its id
   useEffect(() => {
@@ -118,6 +126,7 @@ export default function MuseumScene({ data, paused, reducedMotion, nearId, onNea
             onInteract={onInteract}
           />
         </Physics>
+        <Ready onReady={onReady} />
       </Suspense>
     </Canvas>
   );

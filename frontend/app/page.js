@@ -1,42 +1,86 @@
+"use client";
+// Home: story, 3 ways in (3D, classic view, Guide IA) and a visible block for the copilot.
 import Link from "next/link";
+import { Bot, Box, List } from "lucide-react";
 import GuideButton from "../components/GuideButton";
 import styles from "./page.module.css";
 
+const YEARS = [2006, 2016, 2026, 2036, 2046];
+const SPECKS = Array.from({ length: 18 }, (_, i) => i); // floating light specks (CSS only)
+
+// entrance: fade + rise, in CSS (instant with reduced motion, see globals.css)
+const rise = (delay) => ({ "data-rise": "", style: { "--d": `${delay}s` } });
+
 export default function Home() {
   return (
-    <main className={styles.page}>
-      <div className={styles.glow} aria-hidden="true" />
-      <section className={styles.hero} aria-labelledby="titre">
-        <p className={styles.kicker}>Nuit de l&apos;Info 2026 · Musée virtuel</p>
-        <h1 id="titre" className={styles.title}>
-          Musée du Futur <span className={styles.year}>2046</span>
-        </h1>
-        <p className={styles.lead}>
-          Nous avons tapé une phrase au hasard dans le prompt d&apos;une IA inconnue… et nous nous sommes réveillés
-          en <strong>2046</strong>. Nous y avons vu les inventions de l&apos;humanité, des premiers smartphones aux
-          bases lunaires. Revenus en 2026, nos souvenirs du futur s&apos;effacent déjà.
-        </p>
-        <p className={styles.lead}>
-          Ce musée rassemble ce que nous avons sauvé : les réalisations de <strong>2006 à 2046</strong>, en six
-          salles. <strong>Le temps presse.</strong>
-        </p>
-        <div className={styles.actions}>
-          <Link href="/musee" className="btn btn-primary">
-            Entrer dans le musée
-          </Link>
-          <Link href="/classique" className="btn btn-secondary">
-            Vue classique
-          </Link>
-          <GuideButton />
+    <div className={styles.page}>
+      {/* decorative background: light specks + the 2006 → 2046 timeline (still with reduced motion) */}
+      <div className={styles.bg} aria-hidden="true">
+        {SPECKS.map((i) => (
+          <span key={i} className={styles.speck} style={{ "--i": i }} />
+        ))}
+        <div className={styles.timeline}>
+          <span className={styles.pulse} />
+          {YEARS.map((y) => (
+            <span key={y} className={styles.tick} data-now={y === 2026 || undefined}>
+              {y}
+            </span>
+          ))}
         </div>
-        <p className={styles.note}>
-          La visite 3D se fait au clavier (flèches ou ZQSD). La vue classique présente tout le contenu sans 3D, au
-          clavier et avec un lecteur d&apos;écran.
-        </p>
-      </section>
+      </div>
+
+      <main className={styles.main}>
+        <section className={styles.hero} aria-labelledby="titre">
+          <p className={styles.kicker} {...rise(0)}>
+            Nuit de l&apos;Info 2026 · Musée virtuel
+          </p>
+          <h1 id="titre" className={styles.title} {...rise(0.08)}>
+            Musée du Futur <span className={styles.year}>2046</span>
+          </h1>
+          <p className={styles.lead} {...rise(0.16)}>
+            Une IA mystérieuse nous a envoyés en 2046. Nos souvenirs du futur s&apos;effacent…
+            <br />
+            Visitez le musée avant qu&apos;il ne soit trop tard.
+          </p>
+          <div className={styles.actions} {...rise(0.24)}>
+            <Link href="/musee" className={`btn btn-primary ${styles.cta}`}>
+              <Box size={20} aria-hidden="true" /> Entrer dans le musée
+            </Link>
+            <Link href="/classique" className="btn btn-secondary">
+              <List size={20} aria-hidden="true" /> Vue classique
+            </Link>
+            <GuideButton className="btn btn-secondary" />
+          </div>
+          <p className={styles.note} {...rise(0.32)}>
+            Visite 3D au clavier (ZQSD ou flèches). La vue classique présente tout le musée sans 3D, au clavier et
+            avec un lecteur d&apos;écran.
+          </p>
+        </section>
+
+        <aside className={styles.guide} aria-labelledby="guide-titre" {...rise(0.4)}>
+          <div className={styles.guideIcon} aria-hidden="true">
+            <Bot size={36} />
+          </div>
+          <h2 id="guide-titre" className={styles.guideTitle}>
+            Votre copilote : le Guide IA
+          </h2>
+          <p className={styles.guideText}>
+            Perdu dans le musée ? Le Guide IA répond à vos questions sur les inventions, vous propose un parcours et
+            vous aide à vous repérer, dans la visite 3D comme dans la vue classique.
+          </p>
+          <GuideButton className={`btn btn-primary ${styles.guideButton}`}>Parler au Guide IA</GuideButton>
+        </aside>
+      </main>
+
       <footer className={styles.footer}>
-        <Link href="/credits">Crédits</Link> · Illustrations générées par IA (Gemini)
+        <nav aria-label="Liens du pied de page">
+          <Link href="/accessibilite">Accessibilité</Link>
+          <span aria-hidden="true"> · </span>
+          <Link href="/credits">Crédits</Link>
+          <span aria-hidden="true"> · </span>
+          <Link href="/copilote">Comment marche notre copilote ?</Link>
+        </nav>
       </footer>
-    </main>
+    </div>
   );
 }

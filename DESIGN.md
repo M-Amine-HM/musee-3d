@@ -27,23 +27,30 @@ dark-neon results ("dark futuristic neon" search) with a **single accent**.
 | `--on-accent` | `#04131A` | text on accent buttons | 10.4:1 on accent |
 | `--warning` | `#FBBF24` | "mode hors ligne" notice | 11.3:1 |
 
+Other tokens: `--radius-sm/md/lg/pill` (8/12/16/999px), `--shadow-sm`, `--shadow-lg`,
+`--glow-accent`, `--overlay` (popup backdrop), `--dur-fast/base/slow` (150/250/450ms,
+0ms under reduced motion), `--z-hud/overlay/dialog`.
+
 Focus ring: `outline: 3px solid var(--accent); outline-offset: 3px;` — never removed.
 
-## 3. Room colours (3D floors, room lights, tags)
+## 3. Room colours (3D lights, floor strips, frame borders, tags, minimap)
 
-| Room id | Name | Colour | Floor (dark tint) |
-|---|---|---|---|
-| `hall` | Hall d'entrée | `#22D3EE` (accent) | `#0F1A2A` |
-| `sante` | Santé | `#F87171` | `#2A1418` |
-| `espace` | Espace | `#818CF8` | `#171A33` |
-| `planete` | Planète | `#4ADE80` | `#10241A` |
-| `ia` | IA & Numérique | `#C084FC` | `#21163A` |
-| `energie` | Énergie | `#FACC15` | `#2A2410` |
-| `quotidien` | Vie quotidienne | `#FB923C` | `#2A1A10` |
+One colour per room, the **same values in two places**: CSS variables `--room-<id>` in
+`globals.css` (HTML) and `ROOM_COLORS` in `frontend/lib/theme.js` (3D scene). The data
+(`museum.json` `color`) is kept equal and `withThemeColors()` re-applies the theme anyway.
 
-All room colours have ≥ 5.7:1 contrast on `--surface` (checked), so they can be used as text in tags.
-Colours live in `backend/data/museum.json` (`color`, `floor`) so the classic view and
-the 3D scene stay in sync.
+| Room id | Name | Colour | Floor (dark tint) | Contrast on `--surface` |
+|---|---|---|---|---|
+| `hall` | Hall d'entrée | `#22D3EE` cyan (accent) | `#0F1A2A` | 9.5:1 |
+| `sante` | Santé | `#2DD4BF` teal | `#0A1426` | 9.2:1 |
+| `espace` | Espace | `#A78BFA` violet | `#1A1633` | 6.3:1 |
+| `planete` | Planète | `#4ADE80` green | `#10241A` | 9.8:1 |
+| `ia` | IA & Numérique | `#60A5FA` blue | `#111C33` | 6.7:1 |
+| `energie` | Énergie | `#FBBF24` amber | `#2A2410` | 10.3:1 |
+| `quotidien` | Vie quotidienne | `#F472B6` pink | `#2A1424` | 6.5:1 |
+
+All ≥ 4.5:1 on `--surface` and `--bg` (computed), so they can be used as text. A room colour
+is never the only signal: it always comes with the room name.
 
 ### Room themes (3D only, `ROOM_DESIGNS` in `frontend/lib/layout.js`)
 A designed room overrides its floor, walls, lights and frame borders with its own theme.
@@ -85,11 +92,21 @@ light specks around the frame; the specks stay still under `prefers-reduced-moti
 - **Offline notice:** warning-colour pill "Mode hors ligne".
 
 ## 7. Motion
-- UI transitions 150–250ms, ease-out, only on opacity/transform.
+- UI transitions use the duration tokens (`--dur-*`), ease-out, only on opacity/transform.
+- framer-motion for popups and overlays; `<MotionConfig>` (in `Providers`) makes every
+  animation instant under reduced motion. Simple entrances are CSS keyframes, which the
+  global reduced-motion rule makes instant.
+- At most 1–2 animated elements per view (hero entrance, popup) — the rest is static.
 - 3D camera follows with smoothing; under reduced motion the follow is slower and the
   camera never shakes or bobs. Decorative 3D motion (wheel spin, robot float) stops.
 
-## 8. Accessibility checklist
+## 8. Libraries
+- `framer-motion` (UI animation), `zustand` (shared state, `frontend/lib/store.js`),
+  `lucide-react` (icons, always `aria-hidden` next to a text label),
+  `@radix-ui/react-dialog` (popups: focus trap, Escape, focus restore).
+- Not used on purpose: post-processing (bloom, DOF), UI kits, large models or 4K textures.
+
+## 9. Accessibility checklist
 - `lang="fr"`, one `h1` per page, landmarks (`header`, `main`, `nav`).
 - Every action reachable by keyboard; classic view (`/classique`) has all content without 3D.
 - No emoji as the only label (emoji are `aria-hidden`, always with text).

@@ -4,26 +4,30 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import Hud from "../../components/Hud";
-import MuseumPopup, { usePopup } from "../../components/Popup";
+import LoadingScreen from "../../components/LoadingScreen";
+import { openGuide, useMuseumStore } from "../../lib/store";
 import { byId, useMuseum } from "../../lib/api";
 import { useReducedMotion } from "../../lib/useReducedMotion";
 import styles from "./musee.module.css";
 
 const MuseumScene = dynamic(() => import("../../components/three/MuseumScene"), {
   ssr: false,
-  loading: () => <p className={styles.loading}>Chargement du musée…</p>,
+  loading: () => null, // <LoadingScreen> covers the page meanwhile
 });
 
 export default function MuseePage() {
   const data = useMuseum();
   const reducedMotion = useReducedMotion();
-  const { popup, open, openStation, close } = usePopup();
+  const popup = useMuseumStore((s) => s.openPopup);
+  const showPopup = useMuseumStore((s) => s.showPopup);
   const [started, setStarted] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const onReady = useCallback(() => setSceneReady(true), []);
   const [roomId, setRoomId] = useState("hall");
   const [near, setNear] = useState(null);
 
   // 3D scene → React: the visitor pressed E/Enter in front of a frame or a station
-  const onInteract = useCallback((target) => open(target), [open]);
+  const onInteract = useCallback((target) => showPopup(target), [showPopup]);
 
   return (
     <main className={styles.page}>
@@ -36,10 +40,13 @@ export default function MuseePage() {
           onNear={setNear}
           onRoom={setRoomId}
           onInteract={onInteract}
+          onReady={onReady}
         />
       </div>
 
-      <Hud room={byId(data.rooms, roomId)} near={popup ? null : near} offline={data.offline} onGuide={() => openStation("guide-ia")} />
+      <Hud room={byId(data.rooms, roomId)} near={popup ? null : near} offline={data.offline} onGuide={() => openGuide()} />
+
+      <LoadingScreen sceneReady={sceneReady} />
 
       {!started && (
         <div className={styles.overlay}>
@@ -62,7 +69,6 @@ export default function MuseePage() {
         </div>
       )}
 
-      <MuseumPopup popup={popup} data={data} onClose={close} />
     </main>
   );
 }
