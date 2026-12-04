@@ -9,7 +9,11 @@ import { FONT } from "./Rooms";
 import { FootShadow, Shadowed } from "./Realism";
 
 const ACCENT = "#22d3ee";
-const BODY = "#24304f";
+const BODY = "#2b2f36";
+// brushed dark metal body of the museum installations
+const METAL = { color: BODY, metalness: 0.7, roughness: 0.35 };
+// emissive screens are not tone-mapped: they read as real light (and reach the bloom in high)
+const SCREEN_GLOW = 1.6;
 
 function Wheel({ reducedMotion, active }) {
   const ref = useRef();
@@ -22,18 +26,23 @@ function Wheel({ reducedMotion, active }) {
       {/* stand */}
       <mesh position={[0, 0.9, -0.15]}>
         <boxGeometry args={[0.3, 1.8, 0.3]} />
-        <meshStandardMaterial color={BODY} />
+        <meshStandardMaterial {...METAL} />
       </mesh>
       <group ref={ref} position={[0, 2.1, 0.05]}>
         {segments.map((c, i) => (
           <mesh key={c} rotation-x={Math.PI / 2} rotation-y={(i / segments.length) * Math.PI * 2}>
             <cylinderGeometry args={[1.4, 1.4, 0.18, 6, 1, false, 0, (Math.PI * 2) / segments.length]} />
-            <meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.25} />
+            <meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.12} roughness={0.35} metalness={0.2} />
           </mesh>
         ))}
         <mesh position={[0, 0, 0.12]} rotation-x={Math.PI / 2}>
-          <cylinderGeometry args={[0.22, 0.22, 0.1, 16]} />
-          <meshStandardMaterial color="#e8edf7" />
+          <cylinderGeometry args={[0.22, 0.22, 0.1, 24]} />
+          <meshStandardMaterial color="#c9ccd2" metalness={0.9} roughness={0.25} />
+        </mesh>
+        {/* polished metal rim */}
+        <mesh>
+          <torusGeometry args={[1.42, 0.05, 12, 64]} />
+          <meshStandardMaterial color="#b9bcc2" metalness={0.95} roughness={0.2} />
         </mesh>
       </group>
       {/* pointer */}
@@ -50,12 +59,12 @@ function Arcade({ active }) {
     <group>
       <mesh position={[0, 1.0, 0]}>
         <boxGeometry args={[1.2, 2.0, 0.9]} />
-        <meshStandardMaterial color={BODY} />
+        <meshStandardMaterial {...METAL} />
       </mesh>
       {/* screen */}
       <mesh position={[0, 1.45, 0.46]}>
         <planeGeometry args={[0.95, 0.7]} />
-        <meshStandardMaterial color="#04131a" emissive={ACCENT} emissiveIntensity={active ? 0.9 : 0.4} />
+        <meshStandardMaterial color="#04131a" emissive={ACCENT} emissiveIntensity={(active ? 0.9 : 0.45) * SCREEN_GLOW} toneMapped={false} roughness={0.1} />
       </mesh>
       {/* little bricks on the screen */}
       {[-0.3, -0.1, 0.1, 0.3].map((x, i) => (
@@ -67,7 +76,7 @@ function Arcade({ active }) {
       {/* control panel */}
       <mesh position={[0, 0.95, 0.55]} rotation-x={-0.5}>
         <boxGeometry args={[1.2, 0.08, 0.4]} />
-        <meshStandardMaterial color="#1c2540" />
+        <meshStandardMaterial color="#1b1d22" metalness={0.6} roughness={0.4} />
       </mesh>
       <mesh position={[0.25, 1.0, 0.6]}>
         <sphereGeometry args={[0.06, 12, 8]} />
@@ -75,7 +84,7 @@ function Arcade({ active }) {
       </mesh>
       <mesh position={[0, 2.12, 0]}>
         <boxGeometry args={[1.25, 0.25, 0.95]} />
-        <meshStandardMaterial color={ACCENT} emissive={ACCENT} emissiveIntensity={0.6} />
+        <meshStandardMaterial color="#1b1d22" emissive={ACCENT} emissiveIntensity={0.35} metalness={0.6} roughness={0.35} />
       </mesh>
     </group>
   );
@@ -91,16 +100,16 @@ function Robot({ reducedMotion, active }) {
     <group ref={ref}>
       <mesh position={[0, 0.85, 0]}>
         <capsuleGeometry args={[0.38, 0.7, 6, 16]} />
-        <meshStandardMaterial color="#e8edf7" roughness={0.4} />
+        <meshStandardMaterial color="#dfe3ea" roughness={0.28} metalness={0.25} />
       </mesh>
       <mesh position={[0, 1.75, 0]}>
         <sphereGeometry args={[0.34, 24, 16]} />
-        <meshStandardMaterial color="#e8edf7" roughness={0.4} />
+        <meshStandardMaterial color="#dfe3ea" roughness={0.28} metalness={0.25} />
       </mesh>
       {/* visor + eyes */}
       <mesh position={[0, 1.77, 0.24]}>
         <boxGeometry args={[0.46, 0.18, 0.12]} />
-        <meshStandardMaterial color="#04131a" />
+        <meshStandardMaterial color="#05070a" roughness={0.05} metalness={0.6} />
       </mesh>
       {[-0.1, 0.1].map((x) => (
         <mesh key={x} position={[x, 1.77, 0.31]}>
@@ -126,16 +135,16 @@ function Desk({ active }) {
     <group>
       <mesh position={[0, 0.55, 0]}>
         <boxGeometry args={[3, 1.1, 0.8]} />
-        <meshStandardMaterial color={BODY} />
+        <meshStandardMaterial {...METAL} />
       </mesh>
       <mesh position={[0, 1.13, 0]}>
         <boxGeometry args={[3.1, 0.06, 0.9]} />
-        <meshStandardMaterial color={ACCENT} emissive={ACCENT} emissiveIntensity={active ? 1 : 0.4} />
+        <meshStandardMaterial color="#1b1d22" emissive={ACCENT} emissiveIntensity={active ? 0.6 : 0.2} metalness={0.5} roughness={0.15} />
       </mesh>
       {/* counter screen */}
       <mesh position={[0, 0.6, 0.41]}>
         <planeGeometry args={[2.6, 0.7]} />
-        <meshStandardMaterial color="#04131a" />
+        <meshStandardMaterial color="#04131a" emissive="#0b2530" emissiveIntensity={SCREEN_GLOW} toneMapped={false} roughness={0.1} />
       </mesh>
       <Text font={FONT} position={[0, 0.72, 0.42]} fontSize={0.17} color="#a3b0c8" anchorX="center" anchorY="middle">
         Visiteurs aujourd&apos;hui

@@ -167,7 +167,7 @@ export function Shadowed({ cast = true, receive = false, children }) {
     ref.current?.traverse((o) => {
       if (!o.isMesh) return;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
-      const solid = mats.every((m) => m && !m.isMeshBasicMaterial && !m.transparent);
+      const solid = mats.every((m) => m && !m.isMeshBasicMaterial && !m.transparent && !(m.transmission > 0));
       if (!solid) return;
       o.castShadow = cast;
       o.receiveShadow = receive;

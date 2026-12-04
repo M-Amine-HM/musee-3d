@@ -5,8 +5,9 @@
 // toWorld/toWorldRot put in the right room, so any room can reuse it with its own theme.
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Text } from "@react-three/drei";
+import { MeshTransmissionMaterial, Text } from "@react-three/drei";
 import { CuboidCollider, CylinderCollider, RigidBody } from "@react-three/rapier";
+import { useEffectiveQuality } from "../../lib/store";
 import * as THREE from "three";
 import { DOOR_WIDTH, ROOM_CELLS, ROOM_INNER_HALF as IN, WALL_HEIGHT, lightPathPoints, toWorld, toWorldRot } from "../../lib/layout";
 import { FONT } from "./Rooms";
@@ -222,25 +223,41 @@ function DnaHelix({ reducedMotion, colors = ["#5eead4", "#fbbf24"] }) {
 }
 
 function DnaCase({ reducedMotion, theme, active }) {
+  const high = useEffectiveQuality() === "high";
   return (
     <group>
-      {/* pedestal */}
+      {/* metal base */}
       <mesh position={[0, 0.45, 0]}>
-        <cylinderGeometry args={[0.62, 0.72, 0.9, 32]} />
-        <meshStandardMaterial color="#1c2540" roughness={0.5} metalness={0.3} />
+        <boxGeometry args={[1.2, 0.9, 1.2]} />
+        <meshStandardMaterial color="#2a2d33" roughness={0.35} metalness={0.75} />
       </mesh>
       <mesh position={[0, 0.91, 0]}>
-        <cylinderGeometry args={[0.64, 0.64, 0.04, 32]} />
-        <meshBasicMaterial color={theme.strip} toneMapped={false} />
+        <boxGeometry args={[1.22, 0.03, 1.22]} />
+        <meshBasicMaterial color={glow(theme.strip, active ? 2 : 1.3)} toneMapped={false} />
       </mesh>
-      {/* glass */}
+      {/* glass: real refraction in high, a light transparent box in eco */}
       <mesh position={[0, 1.6, 0]}>
         <boxGeometry args={[1.1, 1.36, 1.1]} />
-        <meshStandardMaterial color="#a5f3fc" transparent opacity={active ? 0.2 : 0.12} roughness={0.05} metalness={0.1} depthWrite={false} />
+        {high ? (
+          <MeshTransmissionMaterial
+            thickness={0.08}
+            roughness={0.04}
+            transmission={1}
+            ior={1.45}
+            chromaticAberration={0.02}
+            anisotropicBlur={0.05}
+            samples={4}
+            resolution={256}
+            color="#eaf6f8"
+          />
+        ) : (
+          <meshPhysicalMaterial color="#dff3f6" transparent opacity={active ? 0.2 : 0.13} roughness={0.05} metalness={0} depthWrite={false} />
+        )}
       </mesh>
+      {/* metal lid */}
       <mesh position={[0, 2.3, 0]}>
         <boxGeometry args={[1.14, 0.05, 1.14]} />
-        <meshStandardMaterial color={theme.strip} emissive={theme.strip} emissiveIntensity={active ? 1.2 : 0.5} />
+        <meshStandardMaterial color="#2a2d33" roughness={0.35} metalness={0.75} />
       </mesh>
       <DnaHelix reducedMotion={reducedMotion} />
       <pointLight position={[0, 1.6, 0]} color={theme.light} intensity={2} distance={4} decay={1.5} />
@@ -249,26 +266,36 @@ function DnaCase({ reducedMotion, theme, active }) {
 }
 
 // ---------- decor ----------
+const LEAF_GREENS = ["#3f7d4e", "#4f8f58", "#2f6b44", "#5c9a5f", "#386f3f", "#6aa36a"];
+const LEAVES = [
+  [0, 1.1, 0, 0.36],
+  [0.18, 0.95, 0.1, 0.26],
+  [-0.17, 0.98, -0.08, 0.27],
+  [0.05, 1.38, -0.05, 0.22],
+  [-0.12, 1.25, 0.12, 0.2],
+  [0.2, 1.22, -0.12, 0.19],
+];
+
 function Plant() {
   return (
     <group>
+      {/* matte concrete pot with a thin metal rim */}
       <mesh position={[0, 0.35, 0]}>
-        <cylinderGeometry args={[0.32, 0.24, 0.7, 20]} />
-        <meshStandardMaterial color="#e8edf7" roughness={0.35} />
+        <cylinderGeometry args={[0.32, 0.24, 0.7, 24]} />
+        <meshStandardMaterial color="#56575b" roughness={0.95} />
       </mesh>
-      <mesh position={[0, 0.66, 0]}>
-        <torusGeometry args={[0.31, 0.02, 8, 32]} />
-        <meshBasicMaterial color="#5eead4" toneMapped={false} />
+      <mesh position={[0, 0.7, 0]} rotation-x={Math.PI / 2}>
+        <torusGeometry args={[0.31, 0.015, 8, 32]} />
+        <meshStandardMaterial color="#2a2d33" metalness={0.8} roughness={0.35} />
       </mesh>
-      {[
-        [0, 1.1, 0, 0.36],
-        [0.18, 0.95, 0.1, 0.26],
-        [-0.17, 0.98, -0.08, 0.27],
-        [0.05, 1.38, -0.05, 0.22],
-      ].map(([x, y, z, s], i) => (
-        <mesh key={i} position={[x, y, z]}>
-          <icosahedronGeometry args={[s, 0]} />
-          <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={0.25} flatShading />
+      <mesh position={[0, 0.68, 0]}>
+        <cylinderGeometry args={[0.3, 0.3, 0.02, 20]} />
+        <meshStandardMaterial color="#2b2119" roughness={1} />
+      </mesh>
+      {LEAVES.map(([x, y, z, s], i) => (
+        <mesh key={i} position={[x, y, z]} rotation={[i * 0.7, i * 1.3, 0]}>
+          <icosahedronGeometry args={[s, 1]} />
+          <meshStandardMaterial color={LEAF_GREENS[i % LEAF_GREENS.length]} roughness={0.7} flatShading />
         </mesh>
       ))}
     </group>
@@ -278,20 +305,25 @@ function Plant() {
 function Bench() {
   return (
     <group>
-      <mesh position={[0, 0.45, 0]}>
-        <boxGeometry args={[2, 0.1, 0.55]} />
-        <meshStandardMaterial color="#e8edf7" roughness={0.4} />
-      </mesh>
-      {[-0.8, 0.8].map((x) => (
-        <mesh key={x} position={[x, 0.2, 0]}>
-          <boxGeometry args={[0.12, 0.4, 0.45]} />
-          <meshStandardMaterial color="#1c2540" />
+      {/* oak slats on a brushed steel frame */}
+      {[-0.19, -0.065, 0.065, 0.19].map((z, i) => (
+        <mesh key={z} position={[0, 0.46, z]}>
+          <boxGeometry args={[2, 0.06, 0.115]} />
+          <meshStandardMaterial color={["#8a5d3b", "#7f5535", "#8f6240", "#835a39"][i]} roughness={0.6} />
         </mesh>
       ))}
-      <mesh position={[0, 0.39, 0.28]}>
-        <boxGeometry args={[2, 0.03, 0.02]} />
-        <meshBasicMaterial color="#5eead4" toneMapped={false} />
-      </mesh>
+      {[-0.8, 0.8].map((x) => (
+        <group key={x} position={[x, 0, 0]}>
+          <mesh position={[0, 0.21, 0]}>
+            <boxGeometry args={[0.06, 0.42, 0.46]} />
+            <meshStandardMaterial color="#3a3d43" metalness={0.8} roughness={0.3} />
+          </mesh>
+          <mesh position={[0, 0.41, 0]}>
+            <boxGeometry args={[0.08, 0.03, 0.5]} />
+            <meshStandardMaterial color="#3a3d43" metalness={0.8} roughness={0.3} />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }
