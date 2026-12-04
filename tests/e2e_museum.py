@@ -160,7 +160,8 @@ with sync_playwright() as p:
         page.keyboard.press(key)
         page.wait_for_timeout(300)
         txt = page.locator("dialog[open]").inner_text() if dialog_open(page) else ""
-        check(f"[{sid}] {key} opens placeholder popup", name in txt and "Bientôt disponible" in txt, txt[:60].replace("\n", " | "))
+        expected_content = "Tourner" if sid == "roue-du-futur" else "Bientôt disponible"
+        check(f"[{sid}] {key} opens popup", name in txt and expected_content in txt, txt[:60].replace("\n", " | "))
         if sid == "roue-du-futur":
             page.screenshot(path=f"{OUT}/popup-station.png")
         page.keyboard.press("Escape")

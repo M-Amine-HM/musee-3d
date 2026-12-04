@@ -1,6 +1,6 @@
 # CHECKLIST — Musée du Futur 2046 (prototype 3D)
 
-**Done 41 / Total 47**
+**Done 42 / Total 48**
 Next step: design the next room by adding its entry to `ROOM_DESIGNS` in `frontend/lib/layout.js` (5 frames each), drop more images + `npm run images`; then deploy.
 
 Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line why) · `[ ]` to do
@@ -35,6 +35,7 @@ Legend: `[x]` done and tested · `[~]` in progress · `[!]` blocked (one line wh
 - [x] Escape closes popup, control comes back
 - [x] `onInteract({ type, id })` callback + `openStation(id)` / `StationContent`
 - [x] Home page (story + 3 buttons)
+- [x] Roue du Futur (CGI) challenge: slot machine → random invention (tested)
 - [~] Content › invention images: 2/30 (2012-crispr.webp, 2020-vaccin-arnm.webp)
 - [x] `npm run images` (sharp): PNG/JPG → WebP 800×800, resizes big WebP, names `year-short-name` (tested)
 - [x] Images in popup (next/image + alt), 3D frame texture (useTexture), classic view thumbnails (tested)

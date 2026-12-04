@@ -5,9 +5,10 @@
 //   2. add it to CHALLENGES below: "roue-du-futur": RoueDuFutur
 // Nothing else changes: the 3D station, the HUD button and /classique all go through here.
 import styles from "./Content.module.css";
+import RoueDuFutur from "./challenges/RoueDuFutur";
 
 const CHALLENGES = {
-  // "roue-du-futur": RoueDuFutur,
+  "roue-du-futur": RoueDuFutur,
   // "briser-les-cadres": BriserLesCadres,
   // "guide-ia": GuideIA,
   // "visiteurs": Visiteurs,
