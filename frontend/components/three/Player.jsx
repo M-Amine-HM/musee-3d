@@ -9,6 +9,10 @@ import * as THREE from "three";
 import { INTERACT_RADIUS, roomAt } from "../../lib/layout";
 import { playerLive } from "../../lib/live";
 import { Shadowed } from "./Realism";
+import { HumanoidCharacter } from "./Humanoid";
+
+// One switch for the look: true = low-poly humanoid, false = the old capsule.
+const USE_HUMANOID = true;
 
 const SPEED = 4.2; // m/s
 const RUN = 1.7; // Shift: speed × 1.7
@@ -76,6 +80,7 @@ export default function Player({
   const camYaw = useRef(spawn.facing);
   const near = useRef(null);
   const room = useRef(null);
+  const speedRef = useRef(0); // horizontal speed (m/s), drives the humanoid animation
   const movingRef = useRef(false); // for an animated character (idle / walk)
   const firstFrame = useRef(true);
   const camera = useThree((s) => s.camera);
@@ -157,6 +162,7 @@ export default function Player({
     } else {
       rb.setLinvel({ x: 0, y: v.y, z: 0 }, true);
     }
+    speedRef.current = moving ? Math.hypot(rb.linvel().x, rb.linvel().z) : 0;
     if (visual.current) visual.current.rotation.y = facing.current;
 
     // 2. third-person camera: behind and above, pulled in front of walls
@@ -233,7 +239,7 @@ export default function Player({
       <CapsuleCollider args={[0.45, 0.35]} />
       <group ref={visual} position={[0, -FEET, 0]}>
         <Shadowed>
-          <CapsuleCharacter />
+          {USE_HUMANOID ? <HumanoidCharacter speedRef={speedRef} reducedMotion={reducedMotion} /> : <CapsuleCharacter />}
         </Shadowed>
       </group>
     </RigidBody>
