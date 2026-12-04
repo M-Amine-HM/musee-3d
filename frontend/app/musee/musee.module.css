@@ -8,6 +8,9 @@
   position: absolute;
   inset: 0;
 }
+.canvas canvas {
+  touch-action: none; /* no page scroll / zoom while touching the scene */
+}
 .overlay {
   position: absolute;
   inset: 0;

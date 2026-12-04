@@ -8,6 +8,7 @@ import LoadingScreen from "../../components/LoadingScreen";
 import RoomTitle from "../../components/RoomTitle";
 import StartCard from "../../components/StartCard";
 import AmbientSound from "../../components/AmbientSound";
+import TouchControls from "../../components/TouchControls";
 import ProactiveGuidePanel from "../../components/ProactiveGuidePanel";
 import { openGuide, openInvention, useMuseumStore } from "../../lib/store";
 import { useMuseum } from "../../lib/api";
@@ -74,6 +75,7 @@ export default function MuseePage() {
       <AmbientSound active={started} />
       <RoomTitle enabled={started && !popup} />
       <Hud near={popup ? null : near} started={started} />
+      <TouchControls near={popup ? null : near} enabled={started && !popup} />
       <ProactiveGuidePanel
         near={near}
         data={data}

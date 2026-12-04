@@ -8,6 +8,7 @@ import { Bot, Compass, Gauge, HelpCircle, LayoutList, Map as MapIcon, Route, Vol
 import { QUALITY_MODES, openGuide, useMuseumStore, useEffectiveQuality } from "../lib/store";
 import { byId, useMuseum } from "../lib/api";
 import Minimap from "./Minimap";
+import { useTouch } from "../lib/useTouch";
 import styles from "./Hud.module.css";
 
 const HELP_MS = 10000; // the controls help fades after 10 s (H or "Aide" shows it again)
@@ -48,6 +49,7 @@ export default function Hud({ near, started }) {
 
   // controls help: visible when the visit starts, hidden after 10 s, H toggles it
   const [help, setHelp] = useState(true);
+  const isTouch = useTouch();
   useEffect(() => {
     if (!started || !help) return;
     const t = setTimeout(() => setHelp(false), HELP_MS);
@@ -156,8 +158,8 @@ export default function Hud({ near, started }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <kbd>ZQSD</kbd>/<kbd>Flèches</kbd> marcher · <kbd>Maj</kbd> courir · <kbd>E</kbd> interagir · <kbd>Échap</kbd>{" "}
-            fermer · <kbd>H</kbd> aide
+            {isTouch ? "Joystick pour marcher · Bouton E pour interagir" : <><kbd>ZQSD</kbd>/<kbd>Flèches</kbd> marcher · <kbd>Maj</kbd> courir · <kbd>E</kbd> interagir · <kbd>Échap</kbd>{" "}
+            fermer · <kbd>H</kbd> aide</>}
           </motion.p>
         )}
       </AnimatePresence>

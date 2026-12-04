@@ -7,7 +7,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { CapsuleCollider, RigidBody, useRapier } from "@react-three/rapier";
 import * as THREE from "three";
 import { INTERACT_RADIUS, roomAt } from "../../lib/layout";
-import { playerLive } from "../../lib/live";
+import { playerLive, touchInput } from "../../lib/live";
 import { Shadowed } from "./Realism";
 import { HumanoidCharacter } from "./Humanoid";
 
@@ -139,20 +139,22 @@ export default function Player({
     const k = keys.current;
 
     // 1. movement relative to the camera direction
-    const fwd = isPaused ? 0 : (k.has("forward") ? 1 : 0) - (k.has("back") ? 1 : 0);
-    const side = isPaused ? 0 : (k.has("right") ? 1 : 0) - (k.has("left") ? 1 : 0);
+    const clamp1 = (n) => Math.max(-1, Math.min(1, n));
+    const fwd = isPaused ? 0 : clamp1((k.has("forward") ? 1 : 0) - (k.has("back") ? 1 : 0) + touchInput.y);
+    const side = isPaused ? 0 : clamp1((k.has("right") ? 1 : 0) - (k.has("left") ? 1 : 0) + touchInput.x);
     const cy = camYaw.current;
     // camera forward = (sin cy, cos cy); camera right = (-cos cy, sin cy)
     let mx = Math.sin(cy) * fwd - Math.cos(cy) * side;
     let mz = Math.cos(cy) * fwd + Math.sin(cy) * side;
     const len = Math.hypot(mx, mz);
     const moving = len > 0;
+    const strength = Math.min(1, len); // analog (joystick); the keyboard is always 1 once normalised
     movingRef.current = moving;
     const v = rb.linvel();
     if (moving) {
       mx /= len;
       mz /= len;
-      const speed = SPEED * (k.has("run") ? RUN : 1);
+      const speed = SPEED * strength * (k.has("run") || touchInput.run ? RUN : 1);
       rb.setLinvel({ x: mx * speed, y: v.y, z: mz * speed }, true);
       // turn toward the walking direction
       const target = Math.atan2(mx, mz);
